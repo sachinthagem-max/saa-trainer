@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAA 80/20 exam guide</title>
+<meta name="saa-page" content="guide" data-keys="saa-8020-drill">
+<script src="site.js"></script>
+<meta name="claude:search" content="An 80/20 study guide for the AWS Solutions Architect Associate (SAA-C03) exam focused on eliminating wrong answers. Shows a four-pass method on a marked-up exam question, requirement words and what they reward, a kill list of distractor patterns with counts from six practice tests, a searchable keyword-to-service map, look-alike pairs, key numbers and a strike-out drill. Styled like a marked exam paper with red pen and highlighter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: exam-desk coach; short, certain, evidence on every rule.
+   IDEA: a marked exam paper: yellow highlighter on the deciding words, red pen through the decoys.
+   PICTURE: one practice question being marked in four passes, beside the method itself.
+   COLOUR and TYPE: white paper, ink #0d0f1a, indigo band #3a1fd1, red pen, highlighter #ffe14d; Space Grotesk heads, Inter body.
+   LAYOUT: band, section links, method + marked paper, then rule tables, map, pairs, numbers, drill; stacks under 820px. */
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#10121c);--ink:light-dark(#0d0f1a,#e9eaf2);--muted:light-dark(#5a5e72,#a3a7bb);
+--line:light-dark(#e1e2ea,#2b2e3e);--zebra:light-dark(#f6f6fa,#161827);--soft:light-dark(#f4f4fa,#171a27);
+--indigo:#3a1fd1;--indigo-ink:light-dark(#3a1fd1,#b3a8ff);--indigo-bg:light-dark(#ebe7ff,#251d5c);
+--red:light-dark(#e0261b,#ff6e64);--red-bg:light-dark(#fdeceb,#3a1614);--ok:light-dark(#11743a,#5cd18a);--ok-bg:light-dark(#e8f6ee,#123222);
+--hl:#ffe14d;--amber:light-dark(#9a5a00,#ffbe55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--indigo-ink);outline-offset:2px}
+mark{background:var(--hl);color:#0d0f1a;border-radius:2px;padding:0 2px}
+.band{background:var(--indigo);color:#fff;padding:24px max(4vw,16px) 22px}
+.band h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05}
+.band p{margin:8px 0 0;opacity:.92;max-width:74ch}
+.links{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--paper)}
+.links a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.links a:hover{border-color:var(--indigo-ink);color:var(--indigo-ink)}
+@media(min-width:900px){.links{position:sticky;top:0;z-index:10}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+section{padding:30px 0 6px}
+section>h2{font-size:26px;line-height:1.1;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:6px}
+.lede{color:var(--muted);max-width:76ch;margin:6px 0 14px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-top:24px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps button{width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;cursor:pointer}
+.steps button[aria-pressed=true]{border-color:var(--indigo);background:var(--indigo-bg)}
+.steps .n{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 14px "Space Grotesk",sans-serif}
+.steps b{font-family:"Space Grotesk",sans-serif;font-size:17px}
+.steps span{font-size:14px;color:var(--muted)}
+.paper{border:2px solid var(--ink);border-radius:6px;padding:18px 20px;background:var(--paper);box-shadow:6px 6px 0 var(--indigo-bg)}
+.paper .q{font-size:17px;margin:0 0 12px}
+.paper .tag{font-size:12px;color:var(--muted);margin-bottom:6px}
+.pmark{background:transparent;transition:background-color .35s}
+.on .pmark{background:var(--hl);color:#0d0f1a}
+.popt{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.popt li{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;position:relative}
+.popt .why{display:none;font-size:13px;color:var(--red);margin-top:2px}
+.popt li.x{color:var(--muted)}
+.popt li.x .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.popt li.x .why{display:block}
+.popt li.win{border-color:var(--ok);background:var(--ok-bg);font-weight:600}
+.popt li.win .why{display:block;color:var(--ok)}
+.pnav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:14px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td.k{font-weight:600}
+td.win{color:var(--ok)}
+td.lose{color:var(--red)}
+td.ev,td.num{font-size:13px;color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.x{color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid2 h3{font-size:18px;margin:6px 0 6px}
+.search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.search input{flex:1 1 260px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--paper)}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.cat{font-size:12px;color:var(--muted)}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
+.pair{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px}
+.pair b{font-family:"Space Grotesk",sans-serif}
+.pair span{font-size:14px;color:var(--muted)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.num{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.num .v{font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:600;line-height:1.15}
+.num .l{font-size:13px;margin-top:3px;color:var(--muted)}
+.drill{border:2px solid var(--ink);border-radius:6px;padding:18px 20px;max-width:820px}
+.drill .q{font-size:18px;font-family:"Space Grotesk",sans-serif;margin:4px 0 12px}
+.dopts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dopts button{width:100%;text-align:left;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 12px;cursor:pointer}
+.dopts button[aria-pressed=true] .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--muted)}
+.dopts button.good{border-color:var(--ok);background:var(--ok-bg)}
+.dopts button.bad{border-color:var(--red);background:var(--red-bg)}
+.dopts small{display:block;font-size:13px;margin-top:2px}
+.dopts .good small{color:var(--ok)}.dopts .bad small,.dopts .kill small{color:var(--red)}
+.score{font-weight:600}
+ol.plan{padding-left:20px}ol.plan li{margin:4px 0}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16px) 34px;font-size:13px;color:var(--muted)}
+footer p{max-width:1240px;margin:4px auto}
+@media(prefers-reduced-motion:reduce){.pmark{transition:none}}
+@media(max-width:820px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted);font-size:12px;font-weight:400}.stack td:empty{display:none}tbody tr:nth-child(even) td{background:transparent}.stack tr{border-bottom:1px solid var(--line)}.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap" style="padding:0">
+<h1>SAA-C03: the 80/20 elimination guide</h1>
+<p>Most questions are won by deleting two options fast, then letting one requirement word pick between the last two. Every rule below was checked against six practice tests (390 questions).</p>
+</div></header>
+<nav class="links" aria-label="Sections">
+<a href="#method">Four-pass method</a><a href="#words">Requirement words</a><a href="#kill">Kill list</a><a href="#decoys">Decoys and stars</a><a href="#map">Trigger map</a><a href="#pairs">Look-alikes</a><a href="#numbers">Numbers</a><a href="#drill">Strike-out drill</a><a href="#day">Exam day</a>
+</nav>
+<main class="wrap">
+<div class="hero" id="method">
+ <div>
+  <h2 style="font-size:24px;margin-bottom:10px">The four-pass method</h2>
+  <ol class="steps" id="steps">
+   <li><button data-s="1" aria-pressed="true"><span class="n">1</span><b>Read the last sentence first</b><span>Highlight the requirement word: cost, overhead, secure, available, fast.</span></button></li>
+   <li><button data-s="2" aria-pressed="false"><span class="n">2</span><b>Highlight the hard constraints</b><span>Durations, sizes, protocols, "no code change", "on-premises", "in order".</span></button></li>
+   <li><button data-s="3" aria-pressed="false"><span class="n">3</span><b>Strike what breaks a constraint</b><span>Use the kill list. Usually two options die here.</span></button></li>
+   <li><button data-s="4" aria-pressed="false"><span class="n">4</span><b>Let the requirement word decide</b><span>Both survivors work; pick the one the requirement word rewards.</span></button></li>
+  </ol>
+ </div>
+ <div class="paper" id="paper" aria-live="polite">
+  <div class="tag">Worked example · pass <span id="pn">1</span> of 4</div>
+  <p class="q">A reporting job runs every night for <span class="pmark m2">about 40 minutes</span>. It reads from S3 and <span class="pmark m2">can simply be restarted if it is interrupted</span>. Which solution is the <span class="pmark m1">MOST cost-effective</span>?</p>
+  <ul class="popt">
+   <li data-o="a"><span class="t">AWS Lambda function triggered by an EventBridge schedule</span><span class="why">Pass 3: Lambda stops at 15 minutes.</span></li>
+   <li data-o="b"><span class="t">An On-Demand EC2 instance started by a schedule</span><span class="why">Pass 4: works, but costs more than Spot.</span></li>
+   <li data-o="c"><span class="t">An EC2 Spot Instance with a persistent request</span><span class="why">Pass 4: interruptible + cheapest = Spot.</span></li>
+   <li data-o="d"><span class="t">A 1-year Reserved Instance</span><span class="why">Pass 3: pays 24 hours a day for a 40-minute job.</span></li>
+  </ul>
+  <div class="pnav"><button class="btn" id="prev">← Back</button><button class="btn pri" id="next">Next pass →</button><span class="note">Pass 3 removed two options before any comparing.</span></div>
+ </div>
+</div>
+<section id="words">
+ <h2>Requirement words: what they reward and what they kill</h2>
+ <p class="lede">The last sentence of the stem tells you which of the surviving options wins. When two options both work, this table decides.</p>
+ <table class="stack"><thead><tr><th style="width:22%">Stem says</th><th style="width:36%">Rewards</th><th style="width:30%">Kills</th><th style="width:12%;text-align:right">In 6 tests</th></tr></thead><tbody id="reqT"></tbody></table>
+</section>
+<section id="kill">
+ <h2>The kill list: strike these on sight</h2>
+ <p class="lede">An option that matches a line here almost never wins. Where a count is shown, it is how often an option with that pattern was correct in the six tests (a random option is right about 1 time in 4).</p>
+ <table class="stack"><thead><tr><th style="width:4%">#</th><th style="width:40%">Option that…</th><th style="width:12%;text-align:right">Won</th><th>Why it dies</th></tr></thead><tbody id="killT"></tbody></table>
+</section>
+<section id="decoys">
+ <h2>Decoys and stars</h2>
+ <p class="lede">Counts across the six tests: how often a service was in a correct answer versus in a wrong option. Decoys appear often and rarely win, so they need their exact trigger. Stars usually win when they show up.</p>
+ <div class="grid2">
+  <div><h3>Usual decoys <span class="note">(need their exact trigger)</span></h3><table class="stack"><thead><tr><th>Service</th><th style="text-align:right">Correct</th><th style="text-align:right">Wrong</th><th>Only pick it when…</th></tr></thead><tbody id="decT"></tbody></table></div>
+  <div><h3>Usual winners <span class="note">(when they appear)</span></h3><table class="stack"><thead><tr><th>Service</th><th style="text-align:right">Correct</th><th style="text-align:right">Wrong</th></tr></thead><tbody id="starT"></tbody></table>
+  <p class="note">Answer length is a weak clue at best: the longest option was correct in 95 of 316 single-answer questions (30%, against 25% by chance). Don't lean on it.</p></div>
+ </div>
+</section>
+<section id="map">
+ <h2>Trigger map: stem phrase → pick</h2>
+ <p class="lede">The phrases that decided questions in the six tests. Search a word from a stem, or filter by area.</p>
+ <div class="search"><input id="q" type="search" placeholder="Search: SMB, UDP, in order, 15 minutes…" aria-label="Search the trigger map"><span id="mapN" class="note"></span></div>
+ <div class="search" id="cats" role="group" aria-label="Filter by area"></div>
+ <table class="stack"><thead><tr><th style="width:14%">Area</th><th style="width:48%">Stem phrase</th><th>Pick</th></tr></thead><tbody id="mapT"></tbody></table>
+ <p class="note" id="mapEmpty" hidden>No rows match. Try one word, such as "Windows" or "latency".</p>
+</section>
+<section id="pairs">
+ <h2>Look-alike pairs: the one difference that matters</h2>
+ <p class="lede">Most "two answers look right" moments are one of these pairs.</p>
+ <div class="pairs" id="pairG"></div>
+</section>
+<section id="numbers">
+ <h2>Numbers that decide questions</h2>
+ <p class="lede">When an option breaks one of these limits, strike it.</p>
+ <div class="nums" id="numG"></div>
+</section>
+<section id="drill">
+ <h2>Strike-out drill</h2>
+ <p class="lede">Tap the options you would strike, then check. You score when you strike every wrong option and keep the right one. Progress stays in this browser.</p>
+ <div class="drill">
+  <div class="note">Question <span id="dn"></span> of <span id="dt"></span> · <span class="score" id="ds"></span></div>
+  <p class="q" id="dq"></p>
+  <ul class="dopts" id="dopts"></ul>
+  <div class="pnav"><button class="btn pri" id="dcheck">Check</button><button class="btn" id="dnext">Next question →</button><button class="btn" id="dreset">Reset score</button></div>
+ </div>
+</section>
+<section id="day">
+ <h2>Exam-day plan</h2>
+ <div class="grid2">
+  <ol class="plan">
+   <li><b>Budget about 2 minutes a question</b> (65 questions in 130 minutes). Flag anything over 2½ minutes and move on.</li>
+   <li><b>First pass:</b> answer everything; never leave a blank, since there's no penalty for guessing.</li>
+   <li><b>Second pass:</b> only flagged questions. Re-read the last sentence before the options.</li>
+   <li><b>Don't change an answer</b> unless you can name the constraint you missed.</li>
+  </ol>
+  <ol class="plan" start="5">
+   <li><b>Select two / three:</b> each pick must be right on its own. The pair usually covers two halves of one design (compute + data, primary + backup).</li>
+   <li><b>"Which is correct?" questions:</b> hunt for the one absolute word (always, never, cannot) that makes an option false.</li>
+   <li><b>Two survivors, no tie-breaker?</b> Choose the more managed, more native, fewer-moving-parts option.</li>
+   <li><b>Old names still appear:</b> Kinesis Data Analytics = Managed Service for Apache Flink; OAI is the older form of OAC.</li>
+  </ol>
+ </div>
+</section>
+</main>
+<footer>
+ <p>Built from six SAA-C03 practice tests (390 questions with explanations) and the existing palaces in this project. Counts are from those tests only. Limits are the commonly tested values; AWS raises some over time, and the exam rewards the values above.</p>
+ <p>Pair this guide with the <a href="palace.html" style="color:inherit">memory palace</a> for spaced review of every trigger, and the <a href="mapping.html" style="color:inherit">mapping sheet</a> for quick lookups.</p>
+</footer>
+<script>SAA.boot(function(){
+const REQ=[
+["MOST cost-effective / lowest cost","Spot for interruptible work; Reserved or Savings Plans for steady 24×7; S3 class matched to access; gateway endpoints instead of NAT; serverless when traffic is low or spiky; CloudFront to cut S3 egress","Multi-Region when not asked; Provisioned IOPS without an IOPS number; Direct Connect for small traffic; anything 'always on' for a nightly job","56 of 390 stems"],
+["LEAST operational overhead / minimal management","Managed or serverless: Lambda, Fargate, Aurora Serverless, DynamoDB, Amazon MQ, Transfer Family, Managed AD, Identity Center; a native feature over glue code","EC2 you patch; custom scripts, cron hosts, 'write a Lambda that…' when a built-in switch exists","34 of 390 stems"],
+["MOST secure / least privilege","IAM roles and temporary credentials; private paths (VPC endpoints, PrivateLink); KMS; SG-to-SG references; one narrow action on one ARN","Access keys anywhere; 0.0.0.0/0 to a database; shared users; wildcards like s3:*",""],
+["Highly available","Multi-AZ: ASG across ≥ 2 AZs behind a load balancer; RDS Multi-AZ; NAT gateway per AZ","Single instance or single AZ; read replicas offered as the HA answer",""],
+["Fault tolerant (no capacity loss)","Enough instances survive one AZ loss: 'need 4' → 3 AZs × 2 or 2 AZs × 4","Min capacity that halves when an AZ fails",""],
+["Disaster recovery / Region outage","Cross-Region: Aurora Global Database, DynamoDB global tables, S3 CRR, AMIs and snapshots copied, Route 53 failover; pick the DR rung that meets RTO at least cost","Multi-AZ alone (one Region)",""],
+["Decouple / absorb spikes / no data loss","SQS between tiers; scale consumers on queue depth","Bigger servers; synchronous API calls",""],
+["Process in order / exactly once","SQS FIFO (group ID for parallel lanes) or Kinesis (order per shard)","SQS standard, SNS, EventBridge",""],
+["Real-time streaming / replay / many consumers","Kinesis Data Streams (+ Lambda, Flink); enhanced fan-out","Firehose (delivery only), SQS (no replay)",""],
+["No code / no refactor / lift and shift","Same engine, managed: RDS for that engine, Amazon MQ, FSx for Windows, Babelfish, MGN, Storage Gateway","Rewrite to DynamoDB, containers or Lambda",""],
+["Quickly / within days / immediate","Site-to-Site VPN, CloudFront, S3 Transfer Acceleration, managed services","Direct Connect (weeks to months)",""],
+["Low latency for global users","CloudFront for cacheable HTTP; Global Accelerator for TCP/UDP or static IPs; Aurora Global DB or DynamoDB global tables for data","One Region with bigger instances","65 of 390 stems mention latency or performance"],
+["Read-heavy database","Read replicas or Aurora Replicas; ElastiCache; DAX for DynamoDB; API Gateway cache","Multi-AZ standby (can't serve reads)",""],
+["Retention, WORM, legal","S3 Object Lock Compliance, Glacier Vault Lock, Backup Vault Lock","Governance mode when 'no one, not even root'",""],
+];
+const KILL=[
+["Says 'manually' or needs a person to act","1 of 26","Nearly every manual option lost. AWS wants automation."],
+["Claims a feature is 'not possible' or 'not supported'","1 of 13","Usually the false statement in a 'which is correct' question."],
+["Stores long-term access keys (code, user data, S3, env vars)","0 of 6","Roles and temporary credentials always beat keys."],
+["Custom script, cron host or Lambda glue when a native feature exists","6 of 30","Fine only when nothing native does the job."],
+["Self-managed on EC2 when a managed service fits","","Only right when the stem needs OS or engine access (then RDS Custom or EC2)."],
+["Lambda for a job over 15 minutes","","Use Fargate, Batch or EC2."],
+["A 'deny' rule in a security group","","SGs only allow. Deny = NACL or WAF."],
+["Firehose → DynamoDB, Snowball → Glacier directly","","Invalid targets. Firehose: S3, Redshift, OpenSearch, Splunk, HTTP. Snowball lands in S3."],
+["Multi-AZ standby serving reads, or read replicas taking writes","","Standby is for failover; replicas are read-only."],
+["Encrypt an existing RDS DB or EBS volume in place","","Snapshot → encrypted copy → restore."],
+["CloudFront for UDP or non-HTTP; WAF on an NLB","","CloudFront is HTTP(S); WAF attaches to CloudFront, ALB, API Gateway, AppSync, Cognito."],
+["Gateway endpoint for anything except S3 and DynamoDB","","Everything else uses an interface endpoint."],
+["Direct Connect when 'quickly', 'small traffic' or 'encrypted' alone","","DX takes weeks and isn't encrypted by itself; add VPN."],
+["Lifecycle uphill, or Standard → IA before day 30","","Water only flows downhill."],
+["VPC peering for transitive routing or many VPCs","","Peering isn't transitive. Use Transit Gateway."],
+["'Contact AWS Support'","1 of 6","Right only for raising a quota (such as Lambda concurrency)."],
+["Detection offered when prevention is asked (or the reverse)","","Config, GuardDuty and CloudTrail detect. SCPs, Object Lock and WAF prevent."],
+["Fixes more than was asked (multi-Region for a one-Region HA ask)","","More cost and ops: loses on 'most cost-effective'."],
+["Breaks a hard limit","","S3 single PUT max 5 GB; FIFO 3,000 msg/s with batching; Lambda 15 min; spread group 7 per AZ."],
+["Invented feature or service name","","'Hybrid connectivity gateway', 'charged per ECS service hour', 'S3 console delete confirmation': not real."],
+];
+const DECOY=[["Amazon EMR",0,6],["Amazon Redshift",1,12],["Amazon FSx for Lustre",1,9],["Kinesis Data Firehose",1,8],["AWS Step Functions",1,8],["VPC peering",2,15],["Amazon SNS",3,23],["Amazon EventBridge",3,20],["AWS Snowball",2,10],["AWS Glue",4,18],["AWS Direct Connect",7,29],["Amazon CloudWatch",6,25],["Amazon S3 Glacier",7,26],["AWS Lambda",20,75],["Amazon Route 53",7,24]];
+const STAR=[["Amazon MQ",3,3],["Amazon Comprehend",3,4],["IAM Identity Center",3,4],["AWS Managed Microsoft AD / AD Connector",3,4],["Amazon FSx for Windows",6,9],["AWS WAF",9,15],["AWS DMS",4,7],["AWS Global Accelerator",9,17],["Kinesis Data Streams",10,20],["Amazon Aurora",16,33]];
+const MAP=[
+["Storage","SMB, Windows, Active Directory, DFS/DFSR","FSx for Windows File Server"],
+["Storage","SMB and NFS together, multi-OS, NetApp","FSx for NetApp ONTAP"],
+["Storage","HPC, ML, EDA, 'present S3 objects as files'","FSx for Lustre"],
+["Storage","Shared POSIX/NFS across instances and AZs, Linux","Amazon EFS"],
+["Storage","Rarely read shared files, instant access","EFS Infrequent Access"],
+["Storage","Highest random I/O, temporary, data replicated elsewhere","EC2 instance store"],
+["Storage","Consistent high IOPS on one volume (> gp3)","EBS io1/io2"],
+["Storage","Shared block volume, same AZ","EBS Multi-Attach (io1/io2 only)"],
+["Storage","Big sequential throughput, cheap","EBS st1 (can't boot)"],
+["Storage","On-prem NFS/SMB apps use S3 with local cache","Storage Gateway File Gateway"],
+["Storage","On-prem iSCSI, hot data local, all in S3","Volume Gateway cached volumes"],
+["Storage","Full dataset local, async backup to AWS","Volume Gateway stored volumes"],
+["Storage","Keep tape backup software","Tape Gateway"],
+["Storage","Unknown or changing access pattern","S3 Intelligent-Tiering"],
+["Storage","Infrequent, millisecond access, 30+ days","S3 Standard-IA"],
+["Storage","Re-creatable infrequent data","S3 One Zone-IA"],
+["Storage","Archive, retrieval within hours ok","Glacier Flexible Retrieval"],
+["Storage","Cheapest archive, 12–48 h ok","Glacier Deep Archive"],
+["Storage","503 Slow Down, one prefix","Spread keys across prefixes"],
+["Storage","Far-away users uploading big files","S3 Transfer Acceleration + multipart"],
+["Storage","Read part of an object","S3 byte-range fetch"],
+["Storage","Per-team access to prefixes of one bucket","S3 Access Points"],
+["Database","Relational, managed, same engine","RDS (Multi-AZ for HA)"],
+["Database","Need OS or DB host access, managed","RDS Custom (Oracle, SQL Server)"],
+["Database","Replica lag must be tiny, up to 15 replicas, 128 TiB","Aurora"],
+["Database","Spiky or unpredictable relational load","Aurora Serverless v2"],
+["Database","Global reads, RPO ~1 s, RTO < 1 min","Aurora Global Database"],
+["Database","Key-value, single-digit ms, serverless scale","DynamoDB (on-demand for spikes)"],
+["Database","Multi-Region active-active NoSQL","DynamoDB global tables"],
+["Database","Microsecond DynamoDB reads, no code change","DAX"],
+["Database","Undo bad writes to a table","DynamoDB point-in-time recovery"],
+["Database","Leaderboard, sessions, geospatial, Multi-AZ cache","ElastiCache for Redis"],
+["Database","Simple multithreaded cache","ElastiCache for Memcached"],
+["Database","Relationships, friends of friends","Neptune"],
+["Database","Aurora connection storms","RDS Proxy"],
+["Database","T-SQL app onto Aurora PostgreSQL","Babelfish"],
+["Database","Engine change migration","SCT (schema) + DMS (data)"],
+["Compute","Interruptible, flexible timing","Spot (persistent request, Spot Fleet)"],
+["Compute","Steady base load 1–3 years","Reserved Instances or Savings Plans"],
+["Compute","EC2 + Fargate + Lambda discount","Compute Savings Plan"],
+["Compute","Bring server-bound licenses","Dedicated Hosts"],
+["Compute","Single-tenant, cheapest","Dedicated Instances"],
+["Compute","Slow app start after stop","EC2 hibernation"],
+["Compute","Tightly coupled HPC","Cluster placement group + EFA"],
+["Compute","Kafka, Cassandra, HDFS","Partition placement group"],
+["Compute","Few critical instances on separate racks","Spread placement group (7 per AZ)"],
+["Compute","Known peak at a set time","ASG scheduled action"],
+["Compute","Keep a metric at a target","Target tracking"],
+["Compute","Daily and weekly cycles","Predictive scaling"],
+["Compute","Workers behind a queue","Scale on backlog per instance"],
+["Compute","Containers, no servers","ECS or EKS on Fargate"],
+["Compute","EKS pods pending","Cluster Autoscaler / Karpenter"],
+["Compute","Batch jobs + workflow","AWS Batch + Step Functions"],
+["Compute","Scheduled job up to 15 min","EventBridge Scheduler → Lambda"],
+["Compute","Scheduled job longer than 15 min","EventBridge Scheduler → ECS Fargate task"],
+["Networking","TCP/UDP, static IPs, fast Region failover","Global Accelerator"],
+["Networking","Cache HTTP content near users","CloudFront"],
+["Networking","Client whitelists a fixed IP, layer 4","NLB (EIP per AZ)"],
+["Networking","Path, host, header routing","ALB"],
+["Networking","Many HTTPS certs on one listener","ALB/NLB with SNI"],
+["Networking","Hub for many VPCs and on-prem","Transit Gateway"],
+["Networking","Two or three VPCs, cheapest","VPC peering"],
+["Networking","Accounts in one org share a network","VPC sharing (RAM)"],
+["Networking","Private access to a partner's service","PrivateLink (NLB + interface endpoint)"],
+["Networking","Private access to S3/DynamoDB, free","Gateway endpoint"],
+["Networking","Private subnet needs outbound internet","NAT gateway per AZ"],
+["Networking","Quick encrypted link","Site-to-Site VPN (VGW + customer gateway)"],
+["Networking","Dedicated, consistent, high bandwidth","Direct Connect (+ VPN for encryption)"],
+["Networking","DX to several Regions' VPCs","Direct Connect gateway"],
+["Networking","Branch offices talk to each other over VPN","VPN CloudHub"],
+["Networking","More VPN throughput","TGW + ECMP"],
+["Networking","VPC resolves on-prem names","Resolver outbound endpoint"],
+["Networking","On-prem resolves VPC names","Resolver inbound endpoint"],
+["Networking","Apex domain to an AWS resource","Route 53 alias"],
+["Networking","Resize a geographic area","Geoproximity with bias"],
+["Security","Block countries, IPs, rate limits, SQL injection","AWS WAF"],
+["Security","DDoS response team and cost protection","Shield Advanced"],
+["Security","Threats from logs (crypto mining, odd API use)","GuardDuty"],
+["Security","PII in S3","Macie"],
+["Security","EC2 / container vulnerabilities","Inspector"],
+["Security","Config history and compliance rules","AWS Config"],
+["Security","Who did what (API)","CloudTrail"],
+["Security","Resources shared outside the account","IAM Access Analyzer"],
+["Security","Central security data lake","Security Lake"],
+["Security","Cap a whole account or OU","SCP"],
+["Security","Cap one user or role","Permissions boundary"],
+["Security","Multi-account SSO","IAM Identity Center + permission sets"],
+["Security","App sign-in","Cognito user pool"],
+["Security","Temporary AWS creds for app users","Cognito identity pool"],
+["Security","Audit key use, auto rotation","SSE-KMS (customer managed key)"],
+["Security","Same key in two Regions","KMS multi-Region keys"],
+["Security","Lower KMS request cost on S3","S3 Bucket Keys"],
+["Security","Store and rotate DB credentials","Secrets Manager"],
+["Security","Paid content only","CloudFront signed URLs / cookies"],
+["Security","S3 only through CloudFront","OAC (or OAI) + bucket policy"],
+["Messaging","Buffer, decouple, retry","SQS (+ DLQ)"],
+["Messaging","Fan-out one message to many","SNS → SQS"],
+["Messaging","SaaS or rule-based event routing","EventBridge"],
+["Messaging","AMQP, MQTT, JMS, RabbitMQ, ActiveMQ","Amazon MQ"],
+["Messaging","Throttle and quota per API client","API Gateway usage plans"],
+["Messaging","Validate JWTs, no code","API Gateway HTTP API JWT authorizer"],
+["Analytics","SQL on S3, serverless","Athena (+ Glue crawler)"],
+["Analytics","Serverless ETL","Glue"],
+["Analytics","No-code data prep and profiling","Glue DataBrew"],
+["Analytics","Warehouse, MPP","Redshift (Serverless)"],
+["Analytics","Real-time search and dashboards","OpenSearch + QuickSight"],
+["Analytics","Text entities and sentiment","Comprehend"],
+["Analytics","Speech to text","Transcribe"],
+["Migration","Online, scheduled transfer to S3/EFS/FSx","DataSync"],
+["Migration","Tens of TB to PB, slow link","Snowball Edge"],
+["Migration","SFTP into S3/EFS, managed","Transfer Family"],
+["Migration","Lift-and-shift servers","Application Migration Service (MGN)"],
+["Migration","Same stack in many accounts and Regions","CloudFormation StackSets"],
+["Migration","Governed multi-account setup","Control Tower"],
+["DR","Rung 1: hours of RTO","Backup and restore"],
+["DR","Rung 2: data live, servers off","Pilot light"],
+["DR","Rung 3: small full copy running","Warm standby"],
+["DR","Rung 4: near-zero RTO","Multi-site active-active"],
+["DR","Undo snapshot deletion","EBS Recycle Bin"],
+["DR","Frozen instance, reboot automatically","CloudWatch alarm reboot action"],
+["DR","Hardware failure, keep IDs and IPs","CloudWatch alarm recover action"],
+];
+const PAIRS=[
+["Security group","Network ACL","Stateful, allow only, instance level","Stateless, allow + deny, subnet level"],
+["Gateway endpoint","Interface endpoint","Free, route table, S3 and DynamoDB only","ENI + private IP, most services, hourly"],
+["CloudFront","Global Accelerator","HTTP(S), caches at the edge","TCP/UDP, 2 static IPs, no caching, fast failover"],
+["Multi-AZ","Read replica","Synchronous, failover, not readable","Asynchronous, readable, can be cross-Region"],
+["Kinesis Data Streams","Data Firehose","Real time, custom consumers, replay","Near real time, no code, delivers to S3/Redshift/OpenSearch"],
+["SQS","SNS","Pull, one consumer group, buffer","Push, fan-out to many"],
+["SNS","EventBridge","Simple pub/sub","Rules, filtering, SaaS sources, schedules"],
+["SCP","Permissions boundary","Account or OU ceiling","User or role ceiling"],
+["Object Lock Compliance","Object Lock Governance","No one can delete, not even root","Privileged users can bypass"],
+["SSE-KMS","SSE-C","AWS keeps the key, audit trail, rotation","You send the key with each request"],
+["DataSync","Storage Gateway","Move data","Keep using cloud storage from on-prem"],
+["Cached volumes","Stored volumes","All data in S3, hot cache local","All data local, backup to S3"],
+["Managed Microsoft AD","AD Connector","A real AD in AWS, trusts","Proxy to on-prem AD only"],
+["User pool","Identity pool","Sign-in, JWT","Temporary AWS credentials"],
+["Dedicated Instances","Dedicated Hosts","Single-tenant, cheapest","Socket and core visibility, BYOL"],
+["Alias","CNAME","Free, AWS targets, works at the apex","Any host, never at the apex"],
+["Geolocation","Geoproximity","By user's location","By distance with bias"],
+["Pilot light","Warm standby","Data copied, servers off","Small full stack running"],
+["Redis","Memcached","HA, persistence, sorted sets, geo","Multithreaded, simple"],
+["Public VIF","Private VIF","Public endpoints such as S3","One VPC via VGW (transit VIF → TGW)"],
+["Delay queue","Visibility timeout","Hidden before first delivery","Hidden after a consumer receives it"],
+["Compute Savings Plan","EC2 Instance Savings Plan","EC2 any family + Fargate + Lambda","One family in one Region, deeper discount"],
+["Reboot action","Recover action","Instance status check fails (OS)","System status check fails (host)"],
+];
+const NUMS=[
+["15 min","Lambda max run time"],["29 s","API Gateway default integration timeout"],["300 / 3,000","SQS FIFO msg/s without / with batching of 10"],
+["4 d → 14 d","SQS retention default → max"],["20 s","SQS long-poll max wait"],["15 min","SQS delay queue max"],
+["3,500 / 5,500","S3 writes / reads per second per prefix"],["5 GB","S3 single PUT max (multipart above; advised over 100 MB)"],["5 TB","S3 max object"],
+["30 / 90 / 180 d","Minimum billed days: IA, Glacier Instant/Flexible, Deep Archive"],["12–48 h","Deep Archive retrieval"],["1–5 min","Glacier Flexible expedited retrieval"],
+["400 KB","DynamoDB max item"],["15","Aurora Replicas per cluster"],["~1 s / < 1 min","Aurora Global DB RPO / RTO"],
+["24 h → 365 d","Kinesis Data Streams retention"],["1 MB/s in, 2 MB/s out","Per Kinesis shard"],["2 min","Spot interruption notice"],
+["up to 90%","Spot discount"],["up to 72%","RI / Savings Plans discount"],["7 per AZ","Spread placement group"],
+["5","IPs AWS reserves in every subnet"],["2","Global Accelerator static anycast IPs"],["us-east-1","Where CloudFront's ACM cert must live"],
+["1 min / 5 min","CloudWatch detailed / basic monitoring"],["90 d","CloudTrail event history without a trail"],["300 s","Default ASG health check grace period"],
+];
+const DRILL=[
+["A nightly 50-minute batch job can restart if interrupted. MOST cost-effective?",[["AWS Lambda","Over the 15-minute limit."],["On-Demand EC2","Works, but pays full price."],["EC2 Spot Instances",""],["Reserved Instances","A 1–3 year commitment for a nightly job."]],2],
+["Private EC2 instances send terabytes to S3 through a NAT gateway. Cut the cost.",[["Interface endpoint for S3","Works but costs per hour and per GB."],["S3 gateway endpoint",""],["Larger NAT gateway","Same per-GB charge."],["Direct Connect","Weeks to set up and unrelated to VPC egress."]],1],
+["One IP keeps attacking an app behind CloudFront and an ALB. Block it.",[["Security group deny rule","SGs can't deny."],["NACL deny on the ALB subnet","The ALB sees CloudFront's IPs, not the attacker's."],["AWS WAF IP set rule on CloudFront",""],["Shield Standard","Covers network DDoS, not one IP."]],2],
+["Payments must be processed in order, exactly once.",[["SQS standard queue","At-least-once, best-effort order."],["Amazon SNS","No ordering guarantee for this."],["SQS FIFO queue",""],["Kinesis Data Firehose","Delivery service, no exactly-once."]],2],
+["An unencrypted RDS instance must be encrypted.",[["Modify the instance and enable encryption","Can't switch it on in place."],["Snapshot, copy encrypted, restore",""],["Enable SSE-S3","That's S3."],["Attach a KMS policy to the DB","Policy doesn't encrypt data."]],1],
+["A UDP game needs static IPs and fast regional failover.",[["Amazon CloudFront","HTTP only."],["AWS Global Accelerator",""],["Route 53 latency routing","DNS caching slows failover; no static IPs."],["Application Load Balancer","Regional, HTTP, no static IP."]],1],
+["Windows apps need shared storage joined to Active Directory.",[["Amazon EFS","NFS, Linux."],["FSx for Windows File Server",""],["FSx for Lustre","HPC, Linux."],["Amazon S3","Object storage, no SMB."]],1],
+["Compliance archive for 7 years; 48-hour retrieval is fine; cheapest.",[["S3 Glacier Instant Retrieval","Pays for milliseconds you don't need."],["S3 Standard-IA","Far too expensive for 7 years."],["S3 Glacier Deep Archive",""],["S3 Intelligent-Tiering","Monitoring fee; access is already known."]],2],
+["Developer accounts must never disable CloudTrail, even their own admins.",[["IAM policy in each account","Account admins can edit it."],["Permissions boundary per user","Admins can remove it."],["Service control policy",""],["AWS Config rule","Detects after the fact; doesn't prevent."]],2],
+["Dozens of VPCs and on-prem over Direct Connect need a hub with least ops.",[["Full VPC peering mesh","Not transitive; n² links."],["AWS Transit Gateway",""],["VPN CloudHub","For branch VPNs, not a VPC hub."],["A private VIF per VPC","Doesn't scale."]],1],
+["Many custom apps must read the same real-time stream and replay it.",[["Kinesis Data Firehose","No custom consumers or replay."],["Kinesis Data Streams",""],["SQS standard","A message is consumed once; no replay."],["Amazon SNS","Push only, no replay."]],1],
+["DynamoDB reads must drop to microseconds without code changes.",[["ElastiCache for Redis","Needs application changes."],["DynamoDB Accelerator (DAX)",""],["DynamoDB read replicas","Not a DynamoDB feature."],["Global tables","Multi-Region, not a cache."]],1],
+["Relational OLTP with unpredictable spikes, least administration.",[["Aurora Serverless v2",""],["Largest RDS instance","Pays for peak all the time."],["DynamoDB on-demand","Not relational."],["Amazon Redshift","Analytics, not OLTP."]],0],
+["An app on EC2 needs S3 access. MOST secure?",[["Access keys in user data","Long-term keys."],["IAM role via instance profile",""],["Root user keys","Never."],["Public bucket policy","Opens data to everyone."]],1],
+];
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* method */
+let P=1;
+const WHEN={1:"",2:"",3:["a","d"],4:["a","d","b"]};
+function paint(){
+ const p=$("paper");p.classList.toggle("on",P>=1);
+ p.querySelectorAll(".m1").forEach(e=>e.style.background=P>=1?"var(--hl)":"");
+ p.querySelectorAll(".m2").forEach(e=>e.style.background=P>=2?"var(--hl)":"transparent");
+ p.querySelectorAll(".m2").forEach(e=>e.style.color=P>=2?"#0d0f1a":"");
+ p.querySelectorAll(".popt li").forEach(li=>{const o=li.dataset.o;li.className="";if(P>=3&&(o==="a"||o==="d"))li.className="x";if(P>=4&&o==="b")li.className="x";if(P>=4&&o==="c")li.className="win"});
+ $("pn").textContent=P;$("prev").disabled=P===1;$("next").disabled=P===4;
+ document.querySelectorAll("#steps button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===P));
+}
+$("paper").classList.remove("on");
+$("next").onclick=()=>{if(P<4){P++;paint()}};$("prev").onclick=()=>{if(P>1){P--;paint()}};
+$("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b){P=+b.dataset.s;paint()}});
+paint();
+/* tables */
+$("reqT").innerHTML=REQ.map(r=>`<tr><td class="k">${esc(r[0])}</td><td class="win">${esc(r[1])}</td><td class="lose">${esc(r[2])}</td><td class="ev">${esc(r[3])}</td></tr>`).join("");
+$("killT").innerHTML=KILL.map((r,i)=>`<tr><td class="num">${i+1}</td><td class="k"><span class="x">${esc(r[0])}</span></td><td class="ev">${esc(r[1]||"–")}</td><td>${esc(r[2])}</td></tr>`).join("");
+const DWHY={"Amazon EMR":"Spark, Hive, Hadoop clusters are named","Amazon Redshift":"Warehouse, MPP, BI joins over large data","Amazon FSx for Lustre":"HPC, ML training, EDA, S3-linked scratch","Kinesis Data Firehose":"Deliver a stream to S3/Redshift/OpenSearch with no code","AWS Step Functions":"Workflow states, retries, orchestration","VPC peering":"Two or three VPCs, cheapest, no transit","Amazon SNS":"Push fan-out to many subscribers","Amazon EventBridge":"SaaS events, rules, schedules","AWS Snowball":"Tens of TB to PB, slow or no link","AWS Glue":"Serverless ETL or a data catalog","AWS Direct Connect":"Dedicated, consistent bandwidth, time to set up","Amazon CloudWatch":"Metrics, alarms, logs, recovery actions","Amazon S3 Glacier":"Archive with retrieval delay acceptable","AWS Lambda":"Under 15 minutes, event-driven, spiky","Amazon Route 53":"DNS routing policy or failover is the ask"};
+$("decT").innerHTML=DECOY.map(r=>`<tr><td class="k">${esc(r[0])}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td>${esc(DWHY[r[0]]||"")}</td></tr>`).join("");
+$("starT").innerHTML=STAR.map(r=>`<tr><td class="k">${esc(r[0])}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
+/* map */
+const CATS=[...new Set(MAP.map(r=>r[0]))];let CAT=null;
+$("cats").innerHTML=`<button class="chip" data-c="" aria-pressed="true">All</button>`+CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
+function hl(t,q){const s=esc(t);if(!q)return s;const i=t.toLowerCase().indexOf(q);if(i<0)return s;return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
+function renderMap(){const q=$("q").value.trim().toLowerCase();
+ const rows=MAP.filter(r=>(!CAT||r[0]===CAT)&&(!q||(r[1]+" "+r[2]).toLowerCase().includes(q)));
+ $("mapT").innerHTML=rows.map(r=>`<tr><td class="cat">${esc(r[0])}</td><td>${hl(r[1],q)}</td><td class="k">${hl(r[2],q)}</td></tr>`).join("");
+ $("mapN").textContent=rows.length+" of "+MAP.length+" rows";$("mapEmpty").hidden=rows.length>0}
+$("q").addEventListener("input",renderMap);
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;CAT=b.dataset.c||null;$("cats").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderMap()});
+renderMap();
+$("pairG").innerHTML=PAIRS.map(p=>`<div class="pair"><b>${esc(p[0])}</b><b>${esc(p[1])}</b><span>${esc(p[2])}</span><span>${esc(p[3])}</span></div>`).join("");
+$("numG").innerHTML=NUMS.map(n=>`<div class="num"><div class="v">${esc(n[0])}</div><div class="l">${esc(n[1])}</div></div>`).join("");
+/* drill */
+const KEY="saa-8020-drill";let st={i:0,ok:0,done:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.i==="number")st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let struck=new Set(),checked=false;
+function renderDrill(){const d=DRILL[st.i%DRILL.length];
+ $("dn").textContent=st.i%DRILL.length+1;$("dt").textContent=DRILL.length;$("ds").textContent=`${st.ok} clean of ${st.done} checked`;
+ $("dq").textContent=d[0];
+ $("dopts").innerHTML=d[1].map((o,i)=>{let cls="",note="";if(checked){if(i===d[2]){cls=struck.has(i)?"bad":"good";note=struck.has(i)?"You struck the answer.":"Keep: this is the answer."}else{cls=struck.has(i)?"kill":"bad";note=(struck.has(i)?"Struck: ":"Should strike: ")+o[1]}}
+  return `<li><button data-i="${i}" class="${cls}" aria-pressed="${struck.has(i)}" ${checked?"disabled":""}><span class="t">${esc(o[0])}</span>${note?`<small>${esc(note)}</small>`:""}</button></li>`}).join("");
+ $("dcheck").disabled=checked||!struck.size}
+$("dopts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||checked)return;const i=+b.dataset.i;struck.has(i)?struck.delete(i):struck.add(i);renderDrill()});
+$("dcheck").onclick=()=>{const d=DRILL[st.i%DRILL.length];checked=true;const clean=!struck.has(d[2])&&struck.size===d[1].length-1;st.done++;if(clean)st.ok++;const dd=new Date(),tk=dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0");st.days=st.days&&typeof st.days==="object"?st.days:{};st.days[tk]=(st.days[tk]||0)+1;save();renderDrill()};
+$("dnext").onclick=()=>{st.i=(st.i+1)%DRILL.length;struck=new Set();checked=false;save();renderDrill()};
+$("dreset").onclick=()=>{st={i:0,ok:0,done:0,days:st.days||{}};struck=new Set();checked=false;save();renderDrill()};
+renderDrill();
+}
+
+});</script></body></html>

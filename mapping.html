@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAA quick mapping guide</title>
+<meta name="saa-page" content="mapping" data-keys="">
+<script src="site.js"></script>
+<style>
+/* VOICE: exam-desk lookup sheet, dense, calm, zero decoration
+   IDEA: a marked-up cheat sheet: ink rows, red pen strike-throughs, yellow highlighter
+   PICTURE: the filterable map itself, straight under a slim indigo band
+   COLOUR and TYPE: white paper, ink, indigo band, red pen, amber key checks; Space Grotesk heads, Inter body (system fallback)
+   LAYOUT: sticky filter bar, left rail of decisions, tables stacking to cards below 760px */
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#10121c);--ink:light-dark(#0d0f1a,#e7e8f1);--muted:light-dark(#5a5e72,#a0a4b8);
+--line:light-dark(#e2e3eb,#2a2d3e);--zebra:light-dark(#f6f6fa,#161827);--hover:light-dark(#efeefc,#1d1b36);
+--indigo:#3a1fd1;--indigo-ink:light-dark(#3a1fd1,#b3a8ff);--red:light-dark(#e0261b,#ff6e64);
+--amber:light-dark(#9a5a00,#ffbe55);--amber-bg:light-dark(#fff3d6,#2f2610);--chip:light-dark(#f1f0fb,#1c1d2e);
+--hl:#ffe14d;--bar-h:120px;
+--display:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--bar-h) + 12px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+mark{background:var(--hl);color:#0d0f1a;border-radius:2px;padding:0 1px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--indigo-ink);outline-offset:2px}
+.band{background:var(--indigo);color:#fff;padding:22px max(4vw,16px) 20px}
+.band h1{font-size:clamp(24px,3.2vw,34px);line-height:1.05;letter-spacing:-.01em}
+.band p{margin:6px 0 0;opacity:.88;font-size:14px;max-width:72ch}
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;min-height:44px;background:var(--paper)}
+.search:focus-within{border-color:var(--indigo-ink)}
+.search input{flex:1;border:0;background:transparent;font-size:16px;min-height:42px;outline:none}
+.search svg{flex:none;opacity:.6}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip,.tog,.reset{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.tog[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tog .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tog.weak .dot{background:var(--red)}.tog.key .dot{background:var(--amber)}
+.reset{background:transparent;color:var(--muted)}
+.reset[hidden]{display:none}
+.count{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:auto}
+.count b{color:var(--ink);font-variant-numeric:tabular-nums}
+.jump{display:none;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:0 8px;font-size:16px;flex:1 1 100%}
+.filters{display:contents}
+.fbtn{display:none;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);font-size:14px;font-weight:500;cursor:pointer}
+.fbtn.active{border-color:var(--indigo);color:var(--indigo-ink)}
+.kc-p,.print-kc{display:none}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:20px max(4vw,16px) 40px;max-width:1440px;margin:0 auto}
+.rail{position:sticky;top:calc(var(--bar-h) + 16px);align-self:start}
+.rail h2{font-size:12px;color:var(--muted);font-weight:500;margin:0 0 6px;font-family:var(--body)}
+.rail a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+.rail a:hover{background:var(--hover)}
+.rail a span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.rail a.empty{opacity:.4}
+section{margin:0 0 30px;scroll-margin-top:calc(var(--bar-h) + 12px)}
+section>header{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+section>header h2{font-size:20px}
+section>header .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+section>header .sub{font-size:13px;color:var(--muted);margin-left:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tbody tr:nth-child(even of :not([hidden])) td{background:var(--zebra)}
+tbody tr:hover td{background:var(--hover)}
+.map col.c1{width:29%}.map col.c2{width:28%}.map col.c3{width:15%}.map col.c4{width:18%}.map col.c5{width:10%}
+td.pick{font-weight:650}
+td.hook{font-style:italic;color:var(--indigo-ink)}
+td.not .x{color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px}
+td.not .none,td.hook .none{color:var(--muted)}
+td.refs{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+tr.weak td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+td.trg{position:relative}
+.kc{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-12px -6px -12px -10px;vertical-align:middle;border:0;background:transparent;color:var(--amber);cursor:pointer;font-size:16px;border-radius:8px}
+.kc:hover{background:var(--amber-bg)}
+.kc-note{display:none;position:absolute;left:8px;top:calc(100% - 4px);z-index:10;width:min(360px,72vw);background:var(--amber-bg);color:var(--ink);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;font-style:normal;font-weight:400}
+.kc-note b{color:var(--amber)}
+.kc:hover+.kc-note,.kc:focus-visible+.kc-note,.kc[aria-expanded=true]+.kc-note{display:block}
+.empty-note{padding:14px 10px;color:var(--muted);font-size:14px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.num{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
+.num.weak{box-shadow:inset 3px 0 0 var(--red)}
+.num .v{font-family:var(--display);font-size:20px;font-weight:600;line-height:1.1;white-space:nowrap}
+.num .l{font-size:13px;margin-top:3px}
+.num .r{font-size:11px;color:var(--muted);margin-top:4px}
+.pairs col.p1{width:24%}.pairs col.p2{width:33%}.pairs col.p3{width:33%}.pairs col.p4{width:10%}
+.pairs td.a,.pairs td.b{font-size:14px}
+.pairs td .nm{font-weight:650;display:block}
+footer{border-top:1px solid var(--line);padding:18px max(4vw,16px) 32px;font-size:13px;color:var(--muted);max-width:1440px;margin:0 auto}
+footer p{margin:4px 0}
+.none-all{display:none;padding:28px 0;font-size:15px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+.chip,.tog,.reset,.rail a,tbody tr td{transition:background-color .15s,color .15s,border-color .15s}
+section{transition:opacity .15s}}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.rail{display:none}.jump{display:block}}
+@media (max-width:760px){
+.bar{gap:8px;padding-block:8px}
+.search{flex:1 1 200px}.fbtn{display:inline-flex;align-items:center}
+.filters{display:none;flex:1 1 100%;flex-wrap:wrap;gap:6px;order:3}
+.bar.open .filters{display:flex}
+.jump{flex:1 1 150px;order:4}.count{margin-left:0;order:5}
+.map td:empty{display:none}
+.map thead,.pairs thead{display:none}
+.map,.map tbody,.map tr,.map td,.pairs,.pairs tbody,.pairs tr,.pairs td{display:block;width:100%}
+.map colgroup,.pairs colgroup{display:none}
+.map tr,.pairs tr{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:6px 4px;background:var(--paper)}
+.map tr[hidden],.pairs tr[hidden]{display:none}
+tbody tr:nth-child(even of :not([hidden])) td,tbody tr:hover td{background:transparent}
+.map td,.pairs td{border:0;padding:3px 10px 3px 6.6em;position:relative;min-height:26px}
+.map td::before,.pairs td::before{content:attr(data-l);position:absolute;left:10px;top:4px;width:5.8em;font-size:11px;color:var(--muted);font-style:normal;font-weight:400}
+.map td.trg{font-weight:500}
+tr.weak td:first-child{box-shadow:none}tr.weak{box-shadow:inset 3px 0 0 var(--red)}
+.kc-note{position:static;width:auto;margin:6px 0 2px}
+.kc{margin:-12px -8px -12px -6px}
+section>header .sub{display:none}}
+@media print{
+:root,:root[data-theme=dark]{color-scheme:light}
+@page{size:A4;margin:11mm 10mm}
+body{font-size:8pt;line-height:1.25;background:#fff;color:#0d0f1a}
+.bar,.rail,.jump,.kc,.kc-note{display:none!important}
+.kc-p{display:inline;color:#9a5a00}
+.print-kc{display:block;border:0.6pt solid #9a5a00;border-radius:4pt;padding:4pt 6pt;margin:0 0 9pt;break-inside:avoid}
+.print-kc h2{font-size:10pt;margin:0 0 2pt}.print-kc p{margin:2pt 0;font-size:7.6pt}
+.map col.c1{width:31%}.map col.c2{width:30%}.map col.c3{width:14%}.map col.c4{width:17%}.map col.c5{width:8%}
+.pairs td .nm{display:inline}.pairs td .nm::after{content:": "}
+.pairs td.a,.pairs td.b{font-size:8pt}
+.band{background:none;color:#0d0f1a;padding:0 0 4pt;border-bottom:2pt solid #3a1fd1}
+.band h1{font-size:15pt}.band p{font-size:8pt;opacity:1}
+.layout{display:block;padding:6pt 0 0}
+section,section[hidden]{display:block!important;margin:0 0 9pt}
+section>header{margin:0 0 3pt;padding-bottom:2pt;break-after:avoid}
+section>header h2{font-size:11pt}
+th{font-size:7.5pt;padding:2pt 4pt}
+td{padding:1.6pt 4pt}
+tr,.num{break-inside:avoid}
+tbody tr[hidden]{display:table-row!important}
+.num[hidden]{display:block!important}
+tbody tr:nth-child(even) td{background:#f4f4f8!important}
+tbody tr:hover td{background:inherit}
+td.refs{font-size:7pt}
+.nums{grid-template-columns:repeat(6,1fr);gap:3pt}
+.num{padding:3pt 5pt}.num .v{font-size:10pt}.num .l{font-size:7.4pt}.num .r{font-size:6.6pt}
+mark{background:none;padding:0}
+footer{padding:6pt 0 0;font-size:7.4pt}
+.none-all,.empty-note{display:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>SAA quick mapping guide: stem phrase → pick</h1>
+<p>AWS Certified Solutions Architect – Associate. Built from Practice Test #1 (Attempt 16, 11 questions, all skipped) and Module 1 of this course. Find the phrase you see in the stem, then read across.</p>
+</header>
+
+<div class="bar" id="bar" role="search">
+<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<input id="q" type="search" placeholder="Search triggers, picks, refs (press /)" autocomplete="off" aria-label="Search all tables"></label>
+<button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="filters">Filters</button>
+<div class="filters" id="filters">
+<div class="group" id="chips" aria-label="Module filters"></div>
+<div class="group">
+<button class="tog weak" id="weak" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Weak spots only</button>
+<button class="tog key" id="key" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Key check only</button>
+<button class="reset" id="reset" hidden>Reset</button>
+</div>
+</div>
+<select class="jump" id="jump" aria-label="Jump to table"></select>
+<div class="count" id="count" aria-live="polite"></div>
+</div>
+
+<div class="layout">
+<nav class="rail" id="rail" aria-label="Decision tables"><h2>Decision tables</h2></nav>
+<main id="main"><p class="none-all" id="noneAll">No rows match. Try a shorter search or clear the filters.</p></main>
+</div>
+
+<footer>
+<p>Sources: Practice Test #1 results, Attempt 16 (Q2, 7, 22, 27, 33, 39, 46, 49, 60, 62, 63: stems, correct and wrong options, explanations) and Module 1 lessons from this course (L1.1–L1.3). Prices are the test's example figures, not current pricing.</p>
+<p>Refs: Q39 = Practice Test #1 Question 39; L1.2 = Module 1, Lesson 1.2 (L1.1 staircase table · L1.2 three hidden costs · L1.3 lifecycle waterfall).</p>
+<p>Modules 2–5 are based on test explanations only (not yet taught). Red left marker = weak spot (from a skipped test question). ⚠ = key check: a lesson refined the test's explanation.</p>
+</footer>
+
+<script>SAA.boot(function(){
+{
+const QMOD={2:1,39:1,62:1,60:2,27:2,33:2,22:3,63:3,46:4,49:4,7:5};
+const MODS=[[1,"S3 classes & lifecycle"],[2,"Storage services"],[3,"Compute pricing"],[4,"Performance"],[5,"Cost monitoring"]];
+const KEY={
+q2:"<b>Key check (L1.2):</b> answer unchanged, Standard-IA. Intelligent-Tiering loses because its per-object monitoring fee buys nothing when the access pattern is already known (twice a year). The Step Functions retries are the stem's signal that Standard-IA's 99.9% availability (vs 99.99% for Standard) is acceptable.",
+q62:"<b>Key check (L1.3):</b> answers unchanged, but the test uses older names (\"S3 Glacier\"). Current waterfall: Standard → Standard-IA → Intelligent-Tiering → One Zone-IA → Glacier Instant → Glacier Flexible → Deep Archive. Downhill only, skipping steps is allowed, and objects must be at least 30 days old before Standard → Standard-IA / One Zone-IA."};
+const TABLES=[
+["s3","S3 storage classes","Read across one step of the staircase"],
+["life","S3 lifecycle transitions","Water only flows downhill"],
+["svc","Storage services & hybrid","S3 vs EBS vs EFS, gateways, cross-account"],
+["comp","Compute pricing","Spot, Lambda, Reserved, ECS launch types"],
+["perf","Performance: caching & transfer","DAX, CloudFront, S3TA, multipart"],
+["cost","Cost monitoring","Anomalies vs thresholds vs estimates"]];
+const ROWS=[
+["s3","Kept 24 h, heavily read by pipeline","S3 Standard","Top step: no minimums","Standard-IA or One Zone-IA","Q39, L1.2",""],
+["s3","Stored less than 30 days","S3 Standard (no minimum duration)","Check minimum billed days","Standard-IA (billed 30 days)","Q39, L1.2",""],
+["s3","Frequent reads, avoid retrieval fees","S3 Standard","Hot step","Glacier Instant Retrieval","Q39, L1.1",""],
+["s3","Needs 99.99% availability","S3 Standard","","Standard-IA (99.9%)","Q2",""],
+["s3","Rarely accessed, millisecond access when needed","S3 Standard-IA","Warm step","Glacier Deep Archive","Q2, L1.1",""],
+["s3","Workflow retries on failure","Standard-IA (99.9% is acceptable)","Retries mean permission","S3 Standard","Q2, L1.2","q2"],
+["s3","Access pattern known: twice a year","S3 Standard-IA","","Intelligent-Tiering (monitoring fee)","Q2","q2"],
+["s3","Auto-move objects by access, no ops","S3 Intelligent-Tiering (small monitoring fee)","","Standard-IA","Q2, L1.1",""],
+["s3","Data can be recreated, infrequent, milliseconds","S3 One Zone-IA (1 AZ, 20% cheaper)","Recreatable means permission","Standard-IA","L1.2, Q39",""],
+["s3","Archive data needing immediate access","S3 Glacier Instant Retrieval","Frozen step, milliseconds","Glacier Flexible Retrieval","Q39, L1.1",""],
+["s3","Archive, minutes-to-hours wait is fine","S3 Glacier Flexible Retrieval","Frozen step","Glacier Instant (pays for speed)","L1.1",""],
+["s3","Cheapest archive, 12–48 h retrieval OK","S3 Glacier Deep Archive","Bottom step","Glacier Flexible Retrieval","L1.1",""],
+["s3","Stem says millisecond latency","Rule out Glacier Flexible and Deep Archive","Check the wait column","Glacier Deep Archive","Q2, L1.2",""],
+["s3","Choosing any class","Check min billed days, retrieval fee, wait","Three hidden costs","Per-GB storage price alone","L1.2",""],
+["life","Any class → S3 Standard","Invalid","Water only flows downhill","Valid","Q62, L1.3",""],
+["life","Intelligent-Tiering → Standard-IA","Invalid (uphill)","","Valid","Q62, L1.3",""],
+["life","One Zone-IA → Standard-IA or Intelligent-Tiering","Invalid (uphill)","","Valid","Q62, L1.3",""],
+["life","Any class → Reduced Redundancy","Invalid","","Valid","Q62",""],
+["life","S3 Standard → any other class","Valid","Water only flows downhill","Invalid","Q62, L1.3",""],
+["life","Standard-IA → Intelligent-Tiering or One Zone-IA","Valid (downhill)","","Invalid","Q62, L1.3",""],
+["life","Intelligent-Tiering → One Zone-IA","Valid (downhill)","","Invalid","Q62",""],
+["life","Any class → Glacier Flexible or Deep Archive","Valid","","Invalid","Q62, L1.3","q62"],
+["life","Glacier Flexible → Glacier Deep Archive","Valid","","Invalid","Q62, L1.3","q62"],
+["life","Skip steps: Standard → Deep Archive","Valid","","Invalid","L1.3",""],
+["life","Standard → IA before 30 days old","Not allowed: wait until 30 days","","Transition on day 1","L1.3",""],
+["life","Recall the waterfall order","Standard → Standard-IA → Intelligent-Tiering → One Zone-IA → Glacier Instant → Glacier Flexible → Deep Archive","Sam Sees Ice; Our Glacier…","","L1.1, L1.3","q62"],
+["svc","On-prem NFS can't scale, keep NFS tools","Storage Gateway File Gateway → S3","","EFS One Zone-IA + DataSync","Q27",""],
+["svc","Auto-tier rarely accessed files, cheapest","File Gateway + S3 Lifecycle policies","","FSx for Windows + Glacier snapshots","Q27",""],
+["svc","iSCSI block storage on premises","Volume Gateway (not for NFS files)","","","Q27",""],
+["svc","Windows SMB file shares","Amazon FSx for Windows File Server","","","Q27",""],
+["svc","Shared file system fully in the cloud","Amazon EFS (NFS, lifecycle management)","","","Q27",""],
+["svc","Lambda needs EFS in another account","EFS resource policy + access point + peered or shared VPC","","Proxy Lambda behind API Gateway","Q33",""],
+["svc","Share large, growing dataset with Lambda","Mount EFS directly","","Lambda layer (250 MB, immutable)","Q33",""],
+["svc","File storage billed only for GB used","Amazon EFS","","EBS (billed on provisioned size)","Q60",""],
+["svc","Billed for provisioned GB, used or not","Amazon EBS (gp2)","","","Q60",""],
+["svc","Cheapest per GB of S3, EFS, EBS","S3 Standard","","Amazon EFS","Q60",""],
+["svc","1 GB file: S3, EFS, 100 GB EBS","S3 < EFS < EBS","","S3 < EBS < EFS","Q60",""],
+["comp","Tolerates interruption, can stop and restart","EC2 Spot Instances","","AWS Lambda","Q22",""],
+["comp","Job runs longer than 15 minutes","EC2, not Lambda (15-min max)","","AWS Lambda","Q22",""],
+["comp","Flexible start and end times","EC2 Spot Instances","","On-Demand Instances","Q22",""],
+["comp","Short job, no 1–3 year commitment","EC2 Spot (Reserved needs 1- or 3-year term)","","Reserved Instances","Q22",""],
+["comp","ECS billed per vCPU and memory requested","ECS Fargate launch type","","EC2 launch type","Q63",""],
+["comp","ECS billed for EC2 instances + EBS","ECS EC2 launch type (no extra charge)","","Fargate launch type","Q63",""],
+["comp","Charged per ECS service hour","Made-up distractor: doesn't exist","","","Q63",""],
+["comp","Fargate billing granularity","Per second: image pull → task ends","","","Q63",""],
+["perf","Cache DynamoDB reads, no code changes","DynamoDB Accelerator (DAX)","","ElastiCache Redis","Q46",""],
+["perf","DynamoDB reads in microseconds","DAX (up to 10× faster)","","ElastiCache Memcached","Q46",""],
+["perf","Serve static S3 content faster","Amazon CloudFront","","ElastiCache Memcached","Q46",""],
+["perf","90% of reads are common data","DAX for DynamoDB + CloudFront for S3","","Redis + Memcached","Q46",""],
+["perf","Slow long-distance uploads to S3","S3 Transfer Acceleration","","AWS Global Accelerator","Q49",""],
+["perf","Uploading objects of 100 MB or more","Multipart upload","","Single PUT operation","Q49",""],
+["perf","Retry only the failed part of upload","Multipart upload","","","Q49",""],
+["perf","Faster uploads, cheap and quick to set up","S3 Transfer Acceleration + multipart","","Direct Connect (months to provision)","Q49",""],
+["perf","Encrypted tunnel from branch office","Site-to-Site VPN (doesn't speed S3 uploads)","","","Q49",""],
+["perf","Static IPs for ALB, NLB, EC2 endpoints","AWS Global Accelerator (not S3 uploads)","","","Q49",""],
+["cost","Detect abnormal spending, notify stakeholders","Cost Anomaly Detection monitor + alert subscription","","CloudWatch billing alarm","Q7",""],
+["cost","Can't predict the threshold amount","Cost Anomaly Detection (ML on history)","","Static-threshold billing alarm","Q7",""],
+["cost","Alert when charges cross fixed amount","CloudWatch billing alarm + SNS","","","Q7",""],
+["cost","Alert on any spend beyond Free Tier","AWS Budgets zero spend budget","","","Q7",""],
+["cost","Estimate cost before or during deployment","AWS Pricing Calculator (no monitoring)","","","Q7",""],
+["cost","Anomaly alerts: individual vs summary","SNS = individual alerts; email = daily/weekly","","","Q7",""]];
+const NUMS=[
+["30 days","Min billed: Standard-IA, One Zone-IA","Q39, L1.1"],
+["90 days","Min billed: Glacier Instant & Flexible","Q39, L1.1"],
+["180 days","Min billed: Glacier Deep Archive","L1.1"],
+["99.99 / 99.9%","Availability: Standard vs Standard-IA","Q2"],
+["20% cheaper","One Zone-IA vs Standard-IA","Q39"],
+["≥ 3 AZs","Most classes; One Zone-IA uses 1","Q39"],
+["12–48 h","Deep Archive time to first byte","L1.1"],
+["30-day age","Before Standard → IA lifecycle move","L1.3"],
+["Up to 90%","Spot discount vs On-Demand","Q22"],
+["15 min","Lambda max run time","Q22"],
+["< 10%","Average Spot interruption frequency","Q22"],
+["1 or 3 yr","Reserved Instance term","Q22"],
+["250 MB","Lambda layer limit, unzipped","Q33"],
+["100 MB","Consider multipart upload from","Q49"],
+["10×","DAX speed-up, ms → µs","Q46"],
+["Per second","Fargate billing, rounded up","Q63"],
+["$0.023 · $0.30 · $0.10","S3 · EFS · gp2 per GB-month (test example prices)","Q60"]];
+const PAIRS=[
+["S3 Standard vs Standard-IA","S3 Standard","Frequent or short-lived; no minimum, no retrieval fee","Standard-IA","Rare reads; 30-day minimum + per-GB retrieval fee","Q39, Q2"],
+["Standard-IA vs Intelligent-Tiering","Standard-IA","Access pattern known and rare","Intelligent-Tiering","Auto-moves objects; monitoring fee per object","Q2"],
+["Standard-IA vs One Zone-IA","Standard-IA","At least 3 AZs","One Zone-IA","1 AZ, 20% cheaper; data can be recreated","Q39, L1.2"],
+["Standard-IA vs Glacier Instant","Standard-IA","30-day minimum","Glacier Instant","90-day minimum; archive data, still milliseconds","Q39, L1.1"],
+["Glacier Instant vs Glacier Flexible","Glacier Instant","Milliseconds","Glacier Flexible","Minutes to hours","L1.1"],
+["Glacier Flexible vs Deep Archive","Glacier Flexible","90-day minimum; minutes–hours","Deep Archive","180-day minimum; 12–48 h; cheapest","L1.1"],
+["Valid vs invalid lifecycle move","Valid","Downhill, skipping steps allowed","Invalid","Uphill, or into S3 Standard","Q62, L1.3"],
+["File Gateway vs Volume Gateway","File Gateway","NFS file share, files stored as S3 objects, Lifecycle tiering","Volume Gateway","iSCSI block volumes, snapshots","Q27"],
+["File Gateway vs EFS","File Gateway","On-prem NFS apps, S3 behind it","Amazon EFS","Shared NFS file system in the cloud","Q27"],
+["FSx for Windows vs NFS options","FSx for Windows","SMB, Windows workloads","NFS (File Gateway, EFS)","NFS tools and protocols","Q27"],
+["EFS mount vs Lambda layer","EFS mount","Large, growing datasets","Lambda layer","Code and dependencies; 250 MB unzipped; immutable","Q33"],
+["Direct EFS mount vs proxy Lambda","Direct EFS mount","Native, scalable, no copies","Proxy Lambda + API Gateway","Extra latency, cost and API layer","Q33"],
+["EFS vs EBS billing","Amazon EFS","Pay per GB used","Amazon EBS","Pay per GB provisioned","Q60"],
+["Spot vs On-Demand","Spot","Up to 90% off; interruptible","On-Demand","More expensive","Q22"],
+["Spot vs Reserved","Spot","No commitment","Reserved","1- or 3-year term","Q22"],
+["Spot vs Lambda","Spot","Long jobs; ~20× cheaper in the test's example","Lambda","15-minute maximum","Q22"],
+["ECS EC2 launch type vs Fargate","EC2 launch type","Pay for EC2 instances + EBS","Fargate","Pay for vCPU + memory requested","Q63"],
+["DAX vs ElastiCache Redis","DAX","Native DynamoDB cache, API-compatible","ElastiCache Redis","Possible with DynamoDB, but more involved","Q46"],
+["CloudFront vs ElastiCache Memcached","CloudFront","Caches S3 static content at edge locations","Memcached","Can't serve as a cache in front of S3","Q46"],
+["S3 Transfer Acceleration vs Global Accelerator","S3 Transfer Acceleration","Edge location → optimized path into S3","Global Accelerator","Static IPs for ALB, NLB, EC2","Q49"],
+["Multipart vs single PUT","Multipart upload","Parts uploaded independently; retry one part","Single PUT","Whole object in one operation","Q49"],
+["Direct Connect vs Site-to-Site VPN","Direct Connect","Dedicated connection; months to provision","Site-to-Site VPN","IPsec over the internet; low to modest bandwidth","Q49"],
+["Cost Anomaly Detection vs billing alarm","Cost Anomaly Detection","Learned spending patterns (ML)","CloudWatch billing alarm","Static estimated-charge threshold","Q7"],
+["Cost Anomaly Detection vs zero spend budget","Cost Anomaly Detection","Unexpected spend in production","Zero spend budget","Any spend beyond the Free Tier","Q7"],
+["Pricing Calculator vs Cost Anomaly Detection","Pricing Calculator","Estimates cost up front","Cost Anomaly Detection","Monitors actual spend and alerts","Q7"]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const hl=(s,q)=>{const e=esc(s);if(!q)return e;return e.replace(new RegExp(reEsc(esc(q)),"gi"),m=>"<mark>"+m+"</mark>")};
+const refsOf=r=>r.split(/,\s*/).filter(Boolean);
+const modsOf=refs=>{const s=new Set();for(const x of refs){if(x[0]==="Q")s.add(QMOD[+x.slice(1)]);else if(x[0]==="L")s.add(+x.slice(1).split(".")[0])}return s};
+const stripTags=s=>s.replace(/<[^>]+>/g,"");
+
+const main=document.getElementById("main"),rail=document.getElementById("rail"),jump=document.getElementById("jump");
+const items=[],sections=[];
+const mkItem=(o)=>{o.refs=refsOf(o.r);o.mods=modsOf(o.refs);o.weak=o.refs.some(x=>x[0]==="Q");o.text=(o.fields.join(" ")+" "+o.r+" "+(o.k?stripTags(KEY[o.k]):"")).toLowerCase();items.push(o);return o};
+
+const addSection=(id,name,sub,inner)=>{
+const s=document.createElement("section");s.id=id;
+s.innerHTML='<header><h2>'+esc(name)+'</h2><span class="n"></span><span class="sub">'+esc(sub)+'</span></header>'+inner+'<p class="empty-note" hidden>No rows match in this table.</p>';
+main.appendChild(s);
+const a=document.createElement("a");a.href="#"+id;a.innerHTML=esc(name)+'<span></span>';rail.appendChild(a);
+const op=document.createElement("option");op.value=id;op.textContent=name;jump.appendChild(op);
+const sec={id,el:s,link:a,opt:op,name,items:[]};sections.push(sec);return sec};
+
+const mapHead='<table class="map"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><thead><tr><th>Trigger phrase</th><th>Pick</th><th>Memory hook</th><th>Not this</th><th>Refs</th></tr></thead><tbody></tbody></table>';
+for(const [id,name,sub] of TABLES){
+const sec=addSection(id,name,sub,mapHead);const tb=sec.el.querySelector("tbody");
+for(const [t,tr,p,h,n,r,k] of ROWS.filter(x=>x[0]===id)){
+const row=document.createElement("tr");
+row.innerHTML='<td class="trg" data-l="Trigger"><span class="t"></span>'+(k?'<span class="kc-p" aria-hidden="true"> ⚠</span> <button class="kc" aria-expanded="false" aria-label="Key check: show the correction">⚠</button><span class="kc-note" role="note">'+KEY[k]+'</span>':'')+'</td><td class="pick" data-l="Pick"></td><td class="hook" data-l="Hook"></td><td class="not" data-l="Not this"></td><td class="refs" data-l="Refs"></td>';
+tb.appendChild(row);
+const c=row.cells;
+const it=mkItem({kind:"row",el:row,sec,fields:[tr,p,h,n],r,k,paint(q){
+c[0].firstChild.innerHTML=hl(tr,q);c[1].innerHTML=hl(p,q);
+c[2].innerHTML=h?hl(h,q):'';
+c[3].innerHTML=n?'<span class="x">'+hl(n,q)+'</span>':'<span class="none">—</span>';
+c[4].innerHTML=hl(r,q)}});
+if(it.weak)row.classList.add("weak");sec.items.push(it);it.paint("")}}
+
+{const pk=document.createElement("div");pk.className="print-kc";pk.innerHTML='<h2>⚠ Key checks</h2>'+Object.values(KEY).map(t=>'<p>'+t+'</p>').join("");main.appendChild(pk)}
+
+{const sec=addSection("numbers","Numbers to memorize","Only figures that appear in the sources",'<div class="nums"></div>');const box=sec.el.querySelector(".nums");
+for(const [v,l,r] of NUMS){const d=document.createElement("div");d.className="num";d.innerHTML='<div class="v"></div><div class="l"></div><div class="r"></div>';box.appendChild(d);
+const it=mkItem({kind:"num",el:d,sec,fields:[v,l],r,k:"",paint(q){d.children[0].innerHTML=hl(v,q);d.children[1].innerHTML=hl(l,q);d.children[2].innerHTML=hl(r,q)}});if(it.weak)d.classList.add("weak");sec.items.push(it);it.paint("")}}
+
+{const sec=addSection("pairs","Look-alike pairs","How to tell A from B",'<table class="pairs"><colgroup><col class="p1"><col class="p2"><col class="p3"><col class="p4"></colgroup><thead><tr><th>Pair</th><th>A</th><th>B</th><th>Refs</th></tr></thead><tbody></tbody></table>');const tb=sec.el.querySelector("tbody");
+for(const [pn,a,at,b,bt,r] of PAIRS){const row=document.createElement("tr");row.innerHTML='<td class="pick" data-l="Pair"></td><td class="a" data-l="A"></td><td class="b" data-l="B"></td><td class="refs" data-l="Refs"></td>';tb.appendChild(row);const c=row.cells;
+const it=mkItem({kind:"pair",el:row,sec,fields:[pn,a,at,b,bt],r,k:"",paint(q){c[0].innerHTML=hl(pn,q);c[1].innerHTML='<span class="nm">'+hl(a,q)+'</span>'+hl(at,q);c[2].innerHTML='<span class="nm">'+hl(b,q)+'</span>'+hl(bt,q);c[3].innerHTML=hl(r,q)}});
+if(it.weak)row.classList.add("weak");sec.items.push(it);it.paint("")}}
+
+const chips=document.getElementById("chips");
+chips.innerHTML=MODS.map(([m,n])=>'<button class="chip" data-m="'+m+'" aria-pressed="false" title="M'+m+' '+esc(n)+'" aria-label="Module '+m+': '+esc(n)+'">M'+m+'</button>').join("");
+const state={q:"",mods:new Set(),weak:false,key:false};
+const qEl=document.getElementById("q"),countEl=document.getElementById("count"),resetEl=document.getElementById("reset"),noneAll=document.getElementById("noneAll");
+const TOTAL=items.filter(i=>i.kind==="row").length;
+
+const apply=()=>{
+const q=state.q.trim(),ql=q.toLowerCase();let shown=0;
+for(const it of items){let ok=true;
+if(ql)ok=it.text.includes(ql);
+if(ok&&state.mods.size)ok=[...it.mods].some(m=>state.mods.has(m));
+if(ok&&state.weak)ok=it.weak;
+if(ok&&state.key)ok=!!it.k;
+it.el.hidden=!ok;it.paint(ok?q:"");if(ok&&it.kind==="row")shown++}
+let anySec=false;
+for(const s of sections){const n=s.items.filter(i=>!i.el.hidden).length;
+s.el.querySelector(".n").textContent=n===s.items.length?n+(s.id==="numbers"?" figures":s.id==="pairs"?" pairs":" rows"):n+" of "+s.items.length;
+s.link.querySelector("span").textContent=n;s.link.classList.toggle("empty",!n);s.el.hidden=!n;if(n)anySec=true}
+noneAll.style.display=anySec?"none":"block";
+countEl.innerHTML='<b>'+shown+'</b> of '+TOTAL+' map rows';
+resetEl.hidden=!(q||state.mods.size||state.weak||state.key);
+const nf=state.mods.size+(state.weak?1:0)+(state.key?1:0);
+fbtn.textContent=nf?"Filters · "+nf:"Filters";fbtn.classList.toggle("active",nf>0)};
+const fbtn=document.getElementById("fbtn");
+fbtn.addEventListener("click",()=>{const o=!bar.classList.contains("open");bar.classList.toggle("open",o);fbtn.setAttribute("aria-expanded",o)});
+
+qEl.addEventListener("input",()=>{state.q=qEl.value;apply()});
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const m=+b.dataset.m;
+if(state.mods.has(m))state.mods.delete(m);else state.mods.add(m);b.setAttribute("aria-pressed",state.mods.has(m));apply()});
+for(const id of ["weak","key"]){const b=document.getElementById(id);b.addEventListener("click",()=>{state[id]=!state[id];b.setAttribute("aria-pressed",state[id]);apply()})}
+resetEl.addEventListener("click",()=>{state.q="";qEl.value="";state.mods.clear();state.weak=state.key=false;
+document.querySelectorAll(".chip,.tog").forEach(b=>b.setAttribute("aria-pressed","false"));apply();qEl.focus()});
+document.addEventListener("keydown",e=>{
+if(e.key==="/"&&document.activeElement!==qEl&&!e.ctrlKey&&!e.metaKey){e.preventDefault();qEl.focus()}
+if(e.key==="Escape"){const open=document.querySelectorAll('.kc[aria-expanded="true"]');if(open.length)open.forEach(b=>b.setAttribute("aria-expanded","false"));else if(document.activeElement===qEl&&qEl.value){qEl.value="";state.q="";apply()}}});
+main.addEventListener("click",e=>{const b=e.target.closest(".kc");
+document.querySelectorAll('.kc[aria-expanded="true"]').forEach(x=>{if(x!==b)x.setAttribute("aria-expanded","false")});
+if(b)b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true")});
+const smooth=()=>matchMedia("(prefers-reduced-motion: no-preference)").matches?"smooth":"auto";
+jump.addEventListener("change",()=>{const t=document.getElementById(jump.value);if(t)t.scrollIntoView({behavior:smooth(),block:"start"})});
+const bar=document.getElementById("bar");
+const barRO=new ResizeObserver(()=>document.documentElement.style.setProperty("--bar-h",bar.offsetHeight+"px"));barRO.observe(bar);
+apply();
+}
+
+});</script>
+</body>
+</html>

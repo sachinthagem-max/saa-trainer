@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAA memory palace</title>
+<meta name="saa-page" content="hp" data-keys="saa-hp-palace-v1">
+<script src="site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study tool from the same desk as the quick mapping guide: ink, red pen, highlighter
+   IDEA: a building you walk through; every exam decision lives in one room, every service is an object in it
+   PICTURE: the palace floor plan, rooms tinted by mastery, beside today's session card
+   COLOUR and TYPE: white paper, ink #0d0f1a, indigo #3a1fd1, red pen #e0261b, highlighter #ffe14d; Okabe-Ito room colours; Space Grotesk + Inter
+   LAYOUT: indigo band, session card + floor plan, tabs: Session, Palace walk, Contrast drill, Mechanisms, Progress */
+:root{color-scheme:light dark;--paper:light-dark(#fff,#11121a);--ink:light-dark(#0d0f1a,#eceef6);--muted:light-dark(#585c6e,#a4a8b9);--line:light-dark(#e2e3eb,#2b2d3b);--zebra:light-dark(#f6f6fb,#171823);--ind:#3a1fd1;--indt:light-dark(#3a1fd1,#b4a8ff);--red:light-dark(#e0261b,#ff7d73);--grn:light-dark(#0b7a3b,#5fd08f);--amb:light-dark(#9a5300,#ffc24f);--blu:light-dark(#1659c7,#86b4ff);--hl:#ffe14d;--new:light-dark(#eef0f4,#23252f);--learn:light-dark(#ffefc7,#3d3214);--mast:light-dark(#e2dcff,#2a2366)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.trig,.pickline{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+header{background:var(--ind);color:#fff;padding:22px max(4vw,16px) 20px}
+header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;text-wrap:balance}
+header p{margin:6px 0 0;color:#e6e2ff;max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font-size:44px;line-height:1;font-weight:700;margin:4px 0 6px}
+h2{font-size:24px;line-height:1.15;margin:0 0 10px}h3{font-size:18px;margin:0 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}
+button,select{font:500 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--ind);border-color:var(--ind);color:#fff}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--indt);outline-offset:2px}
+input,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:88px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0;margin-left:-1px}
+.err{color:var(--red);font-size:13px;min-height:1.2em;margin:6px 0 0}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 34px auto;gap:8px}
+.room{text-align:left;border-radius:10px;padding:10px;min-height:96px;display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);position:relative}
+.room.new{background:var(--new)}.room.learning{background:var(--learn)}.room.mastered{background:var(--mast)}
+.room .row{flex-wrap:nowrap}.room b{font:700 15px "Space Grotesk",Inter,sans-serif}.room span{font-size:12.5px;color:var(--muted)}
+.room.here{border-color:var(--indt);border-width:2.5px}
+.room .dot{position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--indt)}
+.corr{grid-column:1/-1;grid-row:2;border-top:2px dashed var(--muted);border-bottom:2px dashed var(--muted);display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:12.5px;color:var(--muted)}
+.r0{grid-area:1/1}.r1{grid-area:1/2}.r2{grid-area:1/3}.r3{grid-area:1/4}.r4{grid-area:3/4}.r5{grid-area:3/3}.r6{grid-area:3/2}.r7{grid-area:3/1}
+.badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none}
+.badge svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs button[aria-selected=true]{background:var(--ind);border-color:var(--ind);color:#fff}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);max-width:860px}
+.roomtag{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-bottom:10px}
+.trig{font-size:clamp(24px,3.4vw,34px);line-height:1.15;font-weight:700;margin:0 0 18px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.opts button{text-align:left;padding:10px 12px;line-height:1.35;display:flex;gap:10px;align-items:flex-start;min-height:56px}
+.opts button kbd{font:600 12px Inter,sans-serif;border:1px solid currentColor;border-radius:5px;padding:1px 6px;flex:none;margin-top:1px}
+.conf{margin:12px 0 4px}
+.back{border-top:1.5px solid var(--line);margin-top:18px;padding-top:16px}
+.verdict{font-weight:600;margin:0 0 12px}.verdict.ok{color:var(--grn)}.verdict.no{color:var(--red)}
+.ans{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}
+.anc{width:96px;height:96px;color:var(--ink)}.anc svg{width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.anc .af{fill:currentColor;fill-opacity:.45}.anc text{fill:var(--ink);stroke:none;font:600 10px Inter,sans-serif}
+.pickline{font-size:22px;font-weight:700;margin:0 0 6px}
+.trapline{margin:0 0 6px}
+.trapbox{position:relative;display:inline-block;color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px}
+.trapbox .r{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.trapbox.crack .l{display:inline-block;clip-path:inset(0 50% 0 0);transform:translate(-3px,2px) rotate(-2deg);opacity:.65}
+.trapbox.crack .r{transform:translate(3px,-2px) rotate(2deg);opacity:.65}
+.note{border:1.5px solid var(--amb);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:14px}.note.up{border-color:var(--blu)}
+.why{background:var(--zebra);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.why small{display:block;color:var(--muted);margin-top:4px}
+mark{background:var(--hl);color:#0d0f1a;border-radius:3px;padding:0 2px}
+.anchors{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0}
+.anchor{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px}
+.anchor .anc{width:64px;height:64px}.anchor p{margin:0;font-size:14px}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.side{border:1.5px solid var(--line);border-radius:12px;padding:12px;font:700 17px "Space Grotesk",Inter,sans-serif}
+.side.on{border-color:var(--indt);border-width:2.5px}
+.tell{font-size:19px;line-height:1.5;margin:10px 0 14px;min-height:3em}
+.mechs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.mech svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.mech ol{margin:10px 0;padding-left:22px;font-size:14px}
+.mb{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}.ml{stroke:var(--ink);stroke-width:1.5;fill:none}.mdash{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-dasharray:5 5}
+.mi{fill:var(--indt)}.mr{fill:var(--red)}.mg{fill:var(--muted)}
+.mt{fill:var(--ink);font:600 13px Inter,sans-serif}.ms{fill:var(--muted);font:400 12px Inter,sans-serif}.mrt{fill:var(--red);font:600 13px Inter,sans-serif}
+.k-out,.k-rej{opacity:.15}
+.check{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.check .opts button{min-height:48px}
+.fb{font-size:14px;margin:6px 0 0}
+.bars{display:grid;gap:8px;margin:8px 0 20px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;background:var(--new);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--indt);border-radius:6px;transform-origin:left}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:520px;margin:8px 0 20px}
+.day{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px;text-align:center;min-height:52px}
+.day b{display:block;font-size:16px}.day.l1{background:var(--learn)}.day.l2{background:var(--mast)}.day.today{border:2px solid var(--indt)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0 20px}
+.nums button{text-align:left;padding:10px 12px;min-height:76px;border-radius:12px;display:block}
+.nums button b{display:block;font:700 22px "Space Grotesk",Inter,sans-serif}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+footer{border-top:2px solid var(--ink);margin-top:36px;padding-top:12px;font-size:13px;color:var(--muted)}footer p{margin:0 0 6px;max-width:80ch}
+[hidden]{display:none!important}
+/* (b) FEEDBACK – anchor object slides in after a wrong committed answer */
+.slidein{animation:slidein .45s ease-out both}@keyframes slidein{from{opacity:0;transform:translateX(28px)}}
+/* (b) FEEDBACK – the trap cracks only after a Sure + wrong commit */
+.trapbox.crack .l,.trapbox.crack .r{animation:crack .5s ease-out both}@keyframes crack{from{transform:none;opacity:1}}
+/* (b) FEEDBACK – quick, quiet confirm on right answers */
+.quiet{animation:quiet .3s ease-out both}@keyframes quiet{from{opacity:0}}
+/* (c) CONTRAST – only the deciding words rise into place and highlight */
+.dw{display:inline-block;animation:rise .5s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+/* (a) CUE – the "you are here" marker lands on the current room of the walk */
+.room .dot{animation:pop .4s ease-out both}@keyframes pop{from{opacity:0;transform:scale(.3)}}
+/* (e) PROGRESS – mastery and box bars grow to their value */
+.fill{animation:grow .6s ease-out both}@keyframes grow{from{transform:scaleX(0)}}
+/* (e) PROGRESS – today's calendar cell settles after a review */
+.day.today b{animation:quiet .4s ease-out both}
+/* (d) MECHANISM – step animations for the six minis; final state is the default style */
+.mech.play .k-in{animation:mIn .4s ease-out var(--d) both}
+.mech.play .k-out{animation:mOut .4s ease-out var(--d) both}
+.mech.play .k-drop{animation:mDrop .5s ease-out var(--d) both}
+.mech.play .k-slide{animation:mSlide .6s ease-out var(--d) both}
+.mech.play .k-grow{animation:mGrow .6s ease-out var(--d) both;transform-box:fill-box;transform-origin:left center}
+.mech.play .k-rej{animation:mRej .6s ease-out var(--d) both}
+.mech.play .k-from{animation:mFrom .6s ease-out var(--d) both}
+.mech.paused *{animation-play-state:paused!important}
+@keyframes mIn{from{opacity:0}}
+@keyframes mOut{from{opacity:1}to{opacity:.15}}
+@keyframes mDrop{from{opacity:0;transform:translateY(-40px)}}
+@keyframes mSlide{from{opacity:0;transform:translateX(-110px)}}
+@keyframes mGrow{from{transform:scaleX(0)}}
+@keyframes mRej{0%{opacity:0;transform:translateY(-40px)}50%{opacity:1;transform:translateY(0)}100%{opacity:.15;transform:translate(var(--bx,30px),-22px)}}
+@keyframes mFrom{from{transform:translate(var(--fx,0px),var(--fy,0px))}}
+/* Reduced motion: every animation above becomes an instant change to its final state; all meaning stays in text */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .plan{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}.plan .room{grid-area:auto!important;min-height:84px}.corr{display:none}
+ .opts{grid-template-columns:minmax(0,1fr)}
+ .ans{grid-template-columns:minmax(0,1fr)}.anc{width:80px;height:80px}
+ .bar{grid-template-columns:minmax(0,1fr) 84px}.bar .track{grid-column:1/-1;grid-row:2}
+ .sides{grid-template-columns:minmax(0,1fr)}.sides .vs{text-align:center}
+ .big{font-size:36px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>SAA memory palace</h1>
+ <p>High-Performing Architectures, walked room by room: 88 cards from your quick mapping guide, spaced with five Leitner boxes.</p>
+</header>
+<div class="wrap">
+ <div class="top">
+  <section class="panel" aria-labelledby="todayh">
+   <h2 id="todayh">Today's session</h2>
+   <p class="big" id="dueN">0</p>
+   <p class="muted" id="dueTxt">cards due today</p>
+   <div class="row" style="margin:12px 0">
+    <button class="primary" id="start">Start session</button>
+    <span class="seg" role="group" aria-label="Answer mode"><button id="mChoose" aria-pressed="true">Choose from 4</button><button id="mType" aria-pressed="false">Type it</button></span>
+   </div>
+   <div class="row"><button id="taught" aria-pressed="false">Taught only</button><span class="small muted" id="taughtTxt"></span></div>
+   <p class="small muted" id="storeTxt"></p>
+  </section>
+  <section aria-labelledby="planh">
+   <h2 id="planh" style="font-size:18px">The palace</h2>
+   <div class="plan" id="plan"></div>
+   <p class="small muted" style="margin:8px 0 0">Room colour shows mastery: grey new, amber learning, indigo mastered. Tap a room to walk it.</p>
+  </section>
+ </div>
+ <nav class="tabs" role="tablist" aria-label="Trainer sections">
+  <button role="tab" id="t-sess" aria-selected="true" aria-controls="p-sess">Session</button>
+  <button role="tab" id="t-walk" aria-selected="false" aria-controls="p-walk">Palace walk</button>
+  <button role="tab" id="t-con" aria-selected="false" aria-controls="p-con">Contrast drill</button>
+  <button role="tab" id="t-mech" aria-selected="false" aria-controls="p-mech">Mechanisms</button>
+  <button role="tab" id="t-prog" aria-selected="false" aria-controls="p-prog">Progress</button>
+ </nav>
+ <section role="tabpanel" id="p-sess" aria-labelledby="t-sess"><div id="sess"></div></section>
+ <section role="tabpanel" id="p-walk" aria-labelledby="t-walk" hidden><div id="walk"></div></section>
+ <section role="tabpanel" id="p-con" aria-labelledby="t-con" hidden><div id="con"></div></section>
+ <section role="tabpanel" id="p-mech" aria-labelledby="t-mech" hidden>
+  <p class="muted" style="max-width:70ch;margin-top:0">Each mini runs under 6 seconds. The diagram rests on its final state, and the numbered steps say everything the motion shows.</p>
+  <div class="mechs" id="mechs"></div>
+ </section>
+ <section role="tabpanel" id="p-prog" aria-labelledby="t-prog" hidden><div id="prog"></div></section>
+ <footer>
+  <p>Built only from claude/saa-quick-mapping-guide-high-performing.html (Practice Test #1, Attempt 16, and the Module 1 lessons). Rows marked ↻ are the guide's only facts from outside those sources.</p>
+  <p>Refs: Q37 = Practice Test #1 Question 37; L1.2 = Module 1, Lesson 1.2.</p>
+  <p>Scope: only the “Design High-Performing Architectures” domain is covered.</p>
+ </footer>
+</div>
+<script>SAA.boot(function(){
+{
+/*DATA*/
+const MODS=[["M1","S3 performance and transfer"],["M2","EC2 storage and AMIs"],["M3","EFS and FSx"],["M4","Compute scaling and placement"],["M5","Global and hybrid networking"],["M6","Databases, caching, migration"],["M7","Serverless, streams, analytics, ML"]];
+const QM={1:"M1",10:"M1",37:"M1",14:"M2",17:"M2",47:"M2",41:"M3",50:"M3",61:"M3",11:"M4",20:"M4",54:"M4",59:"M4",5:"M5",30:"M5",34:"M5",58:"M6",64:"M6",65:"M6",9:"M7",12:"M7",15:"M7",25:"M7",26:"M7"};
+const TABLES=[["s3","S3 performance and transfer"],["ec2","EC2 storage"],["fs","File systems"],["cmp","Compute scaling and placement"],["net","Edge and hybrid networking"],["db","Databases and caching"],["svl","Serverless, streaming and APIs"],["ml","Analytics and ML"]];
+const KC={
+Q1:"The limit is per prefix (3,500 writes/s) and the symptom is HTTP 503 Slow Down. A bucket per customer or per day would also work but wastes globally unique bucket names. Prefixes cost nothing.",
+Q10:"“Free” means no transfer-in charge and no S3TA charge. Storage and request charges still apply.",
+Q37:"Multipart is recommended above 100 MB and required above 5 GB (the single-PUT limit). S3TA helps most when the client is far from the bucket's Region.",
+Q25:"The test explanation's API Gateway image link points to an unrelated RDS Custom for Oracle blog post. Ignore the link.",
+Q26:"The test explanation under the Athena ML option actually describes RDS/Aurora ML (a copy error). Athena loses because it queries S3 “without moving it to a warehouse”, while the stem needs a loaded MPP warehouse."};
+const UP={
+Q25:"Kinesis Data Analytics is now called Amazon Managed Service for Apache Flink. Expect either name.",
+Q34:"Direct Connect dedicated connections can support MACsec now, but the exam answer for “dedicated + encrypted” stays Direct Connect + VPN (IPsec).",
+Q30:"The test's claim that CloudFront “cannot” use a Route 53 DNS name as a custom origin is too strong. Still pick “custom origin → on-premises servers”."};
+const R=[
+["s3","One prefix, >3,500 writes/s, uploads fail","Customer-specific prefixes in one bucket","lanes","New bucket per customer","Q1, L1.1","Q1"],
+["s3","HTTP 503 Slow Down on S3 writes","Spread keys across more prefixes","lanes","Bucket per day","L1.1"],
+["s3","Need more S3 read throughput","Parallelize reads across prefixes (5,500 GET/s each)","lanes","","Q1, L1.1"],
+["s3","Fastest upload of a multi-GB file","Multipart upload + S3 Transfer Acceleration","more lanes + a better road","Multipart upload alone","Q37, L1.2","Q37"],
+["s3","Object over 100 MB","Consider multipart upload","more lanes","Single-operation upload","Q37, L1.2"],
+["s3","Single object over 5 GB","Multipart upload (required: single PUT max 5 GB)","more lanes","Single PUT","L1.2"],
+["s3","Client far from the bucket's Region","S3 Transfer Acceleration: edge location → AWS backbone","a better road","FTP to EC2, then copy","Q37, L1.2"],
+["s3","Spotty network, large upload","Multipart upload (resend only the failed part)","more lanes","Restart a single upload","Q37, L1.2"],
+["s3","Cost to upload into S3 from internet","No data-transfer-in charge","in is free","Pay S3 transfer charges","Q10, L1.3","Q10"],
+["s3","S3TA on, but transfer not accelerated","No S3TA charge","bills only if accelerated","Pay S3TA charges","Q10, L1.3"],
+["s3","What an upload still costs","Storage and requests (and data out)","in is free","Transfer-in charges","L1.3"],
+["ec2","High random I/O, app replicates the data","Instance store-backed EC2","","EBS Provisioned IOPS (io1)","Q14"],
+["ec2","Buffers, caches, scratch, temporary data","Instance store","","Amazon EFS mount points","Q14"],
+["ec2","EC2 + S3 for high random I/O?","No: S3 can't deliver it; use instance store","","EC2 with S3-based storage","Q14"],
+["ec2","Cannot boot: throughput-optimized HDD","st1","","gp2 (General Purpose SSD)","Q17"],
+["ec2","Cannot boot: cold HDD","sc1","","io1 (Provisioned IOPS SSD)","Q17"],
+["ec2","Which volumes can be boot volumes","gp2, io1 and instance store","","st1 or sc1","Q17"],
+["ec2","Transactional, small I/O, IOPS matters","SSD-backed EBS (gp2 / io1)","","HDD (st1 / sc1)","Q17"],
+["ec2","Large streaming, throughput (MiB/s) matters","HDD-backed EBS (st1 / sc1)","","SSD (gp2 / io1)","Q17"],
+["ec2","Copy AMI to Region B, launch instance","Region B: 1 instance, 1 AMI, 1 snapshot","","1 instance + 1 AMI","Q47"],
+["fs","Same EFS file used from other Regions","EFS via inter-region VPC peering","","Copy to EFS in each Region","Q41"],
+["fs","On-premises servers reach EFS","AWS Direct Connect or AWS VPN","","","Q41"],
+["fs","Collaborative in-place edits of one file","Amazon EFS (POSIX file system)","","Copy it to S3 or RDS","Q41"],
+["fs","Microsoft DFS, hundreds of PB, hybrid","Amazon FSx for Windows File Server","","Amazon FSx for Lustre","Q50"],
+["fs","SMB, Active Directory, user quotas","Amazon FSx for Windows File Server","","AWS Managed Microsoft AD","Q50"],
+["fs","HPC, ML, video, financial modeling storage","Amazon FSx for Lustre","","Amazon EMR","Q61"],
+["fs","EDA: hot data parallel, cold data cheap","FSx for Lustre linked to S3","","FSx for Windows File Server","Q61"],
+["fs","Present S3 objects as files, write back","FSx for Lustre (S3 integration)","","AWS Glue","Q61"],
+["fs","Replace S3 with EFS to fix scaling","Keep S3 (EFS costs more)","","Amazon EFS","Q1"],
+["cmp","Keep average CPU near 50%","Target tracking policy, target value 50%","","Step scaling at 50%","Q11"],
+["cmp","Scale by alarm thresholds and steps","Step or simple scaling policy","","Target tracking","Q11"],
+["cmp","Alarm alone as the scaling trigger","Not possible: an ASG needs a scaling policy","","ASG triggered by CloudWatch alarm","Q11"],
+["cmp","Who manages target-tracking alarms","EC2 Auto Scaling creates and manages them","","","Q11"],
+["cmp","AZs unbalanced after manual terminations","Rebalance: launch new, then terminate old","","Terminate first, then launch","Q54"],
+["cmp","Instance fails ELB health check","Terminate it, then launch a replacement","","Launch first, then terminate","Q54"],
+["cmp","HPC, tightly coupled, low latency","Cluster placement group (one AZ)","","Spread placement group","Q59"],
+["cmp","Hadoop, Cassandra, Kafka","Partition placement group","","Cluster placement group","Q59"],
+["cmp","Avoid correlated failures, distinct racks","Spread placement group (max 7 per AZ)","","Partition placement group","Q59"],
+["cmp","Scale HPC with an Auto Scaling group?","No: use a cluster placement group","","Auto Scaling group for HPC","Q59"],
+["cmp","Long-running, compute-heavy, no servers to patch","Amazon ECS on Fargate","","EKS with self-managed nodes","Q20"],
+["cmp","Kubernetes on-premises (compliance, latency)","EKS Anywhere: you manage the whole stack","","","Q20"],
+["cmp","Simple websites and small apps","Amazon Lightsail","","","Q20"],
+["net","UDP app, fast regional failover, own DNS","AWS Global Accelerator","","Amazon Route 53","Q5"],
+["net","Static IPs, deterministic regional failover","AWS Global Accelerator","","Amazon CloudFront","Q5"],
+["net","Non-HTTP: gaming, IoT (MQTT), VoIP","AWS Global Accelerator","","Amazon CloudFront","Q5"],
+["net","Cache static + dynamic HTTP content globally","Amazon CloudFront","","AWS Global Accelerator","Q5, Q30"],
+["net","Load balance within one Region","Elastic Load Balancing (ALB / NLB)","","AWS Global Accelerator","Q5"],
+["net","Global users, traffic across multiple Regions","Global Accelerator (regional ELB as endpoint)","","ELB alone","Q5"],
+["net","Faster dynamic site in Asia, backend in US","CloudFront with custom origin → on-prem servers","","Route 53 geoproximity routing","Q30","","Q30"],
+["net","Dynamic site (server-side scripts) on S3?","No: S3 hosts static websites only","","Migrate to S3 + CRR","Q30"],
+["net","Origin is your own HTTP server","CloudFront custom origin","","","Q30"],
+["net","Dedicated, encrypted, low latency, high throughput","Direct Connect + VPN (IPsec)","","Direct Connect alone","Q34","","Q34"],
+["net","Immediate need, modest bandwidth, encrypted","AWS Site-to-Site VPN","","AWS Direct Connect","Q34"],
+["net","Hub interconnecting VPCs and on-prem networks","AWS Transit Gateway (a hub, not a link)","","","Q34"],
+["db","Aurora timeouts from connection storms","RDS Proxy + Auto Scaling app tier","","ElastiCache query cache","Q58"],
+["db","Absorb purchase bursts, process asynchronously","SQS queue + Auto Scaling EC2 workers","","API Gateway throttling","Q58"],
+["db","Send writes to read replicas","Can't: read replicas are read-only","","Cross-Region read replicas","Q58"],
+["db","Cache transactions before the DB write","Don't: a cache node failure loses data","","ElastiCache write-first","Q58"],
+["db","T-SQL apps on Aurora PostgreSQL","Babelfish for Aurora PostgreSQL","","Custom endpoint emulating SQL Server","Q64"],
+["db","Move SQL Server schema and data","AWS SCT + AWS DMS","","AWS Glue converts T-SQL","Q64"],
+["db","Cross-Region DR and read scaling","Aurora Global Database (no T-SQL help)","","","Q64"],
+["db","Live leaderboard, in-memory, low latency","Amazon ElastiCache for Redis","","Amazon Aurora","Q65"],
+["db","In-memory cache for DynamoDB","DynamoDB Accelerator (DAX)","","Plain DynamoDB","Q65"],
+["db","Stem says “in-memory”","Redis or DAX only","","Neptune, Aurora, plain DynamoDB","Q65"],
+["db","Highly connected graph data","Amazon Neptune (not in-memory)","","","Q65"],
+["db","MySQL/PostgreSQL-compatible, storage to 128 TB","Amazon Aurora (not in-memory)","","","Q65"],
+["svl","Stateless API, standard HTTP methods","API Gateway REST API","","WebSocket API","Q12"],
+["svl","Stateful, full-duplex, two-way real time","API Gateway WebSocket API","","REST API","Q12"],
+["svl","Ordered stream, traffic spikes, minimal ops","Kinesis Data Streams + Lambda → DynamoDB","","SQS + EC2 Auto Scaling workers","Q15"],
+["svl","Record ordering plus replay to many consumers","Kinesis Data Streams","","","Q15"],
+["svl","Minimize ops: no guest OS patching","Lambda or Fargate, not EC2","","EC2 fleet with Auto Scaling","Q15, Q20"],
+["svl","Real-time truck locations via REST API","API Gateway + Kinesis Data Analytics","","API Gateway + Lambda","Q25","Q25","Q25"],
+["svl","Analyze streams in real time (Apache Flink)","Kinesis Data Analytics / Managed Service for Apache Flink","","","Q25","","Q25"],
+["svl","Secure endpoint + lightweight validation","API Gateway + Lambda","","Step Functions or EventBridge","Q20"],
+["svl","Event routing between services","Amazon EventBridge (routes events; runs no logic)","","","Q20"],
+["svl","New S3 object triggers processing","S3 Event Notifications → Lambda","","","Q9"],
+["ml","Extract custom entities from text, no ML team","Amazon Comprehend custom entity recognition","","SageMaker custom NLP model","Q9"],
+["ml","Build, fine-tune and retrain your own model","Amazon SageMaker (needs ML expertise)","","","Q9, Q26"],
+["ml","Image-based anomaly detection","Amazon Lookout for Vision (not text)","","","Q9"],
+["ml","Speech or audio to text","Amazon Transcribe","","","Q9"],
+["ml","Serverless ETL, batch transform","AWS Glue","","Daily EMR cluster","Q26, Q61"],
+["ml","Serverless MPP data warehouse","Amazon Redshift Serverless","","Amazon RDS for PostgreSQL","Q26"],
+["ml","Analysts train ML models with SQL","Amazon Redshift ML","","SageMaker notebooks (Python)","Q26"],
+["ml","Daily load into MPP warehouse + SQL ML","Glue → Redshift Serverless → Redshift ML","","Athena tables + Athena ML","Q26","Q26"],
+["ml","Query S3 data in place with SQL","Amazon Athena","","","Q25, Q26"],
+["ml","Spark, Hive, Presto big-data clusters","Amazon EMR","","","Q26, Q61"],
+["ml","BI dashboards and visuals","Amazon QuickSight (can't build REST ingest)","","","Q25"],
+["ml","Call SageMaker models from database SQL","Aurora ML (transactional workloads)","","","Q26"]
+];
+const N=[
+["3,500/s","writes per prefix (PUT/COPY/POST/DELETE)","Q1, L1.1"],
+["5,500/s","reads per prefix (GET/HEAD)","Q1, L1.1"],
+["55,000/s","reads with 10 prefixes","Q1"],
+["5,000+/s","Q1's failing upload rate, above 3,500","Q1"],
+["$0","transfer in from the internet; S3TA if not accelerated","Q10, L1.3"],
+["100 MB","consider multipart upload above this","Q37, L1.2"],
+["5 GB","single PUT max; multipart required above","L1.2"],
+["5 TB","largest S3 object","L1.2"],
+["100 Gb/s","network per EC2 instance (data-lake scans)","Q1"],
+["50%","CPU target value in Q11's target tracking","Q11"],
+["7","running instances per AZ per spread group","Q59"],
+["7","partitions per AZ in a partition group","Q59"],
+["128 TB","Aurora storage auto-scaling limit","Q65"],
+["< 1 ms","ElastiCache for Redis latency","Q65"],
+["1-digit ms","DynamoDB latency (add DAX for in-memory)","Q65"],
+["100s of PB","FSx for Windows shares under one DFS namespace","Q50"],
+["50 GB","running app storage per KPU (Kinesis Data Analytics)","Q25"]
+];
+const P=[
+["Customer prefixes in one bucket","Bucket per customer or per day","Prefixes are free and unlimited; bucket names are globally unique, so per-X buckets waste them","Q1, L1.1"],
+["Multipart upload","S3 Transfer Acceleration","Multipart = parallel parts (more lanes); S3TA = edge location → AWS backbone (a better road). Fastest: both","Q37, L1.2"],
+["Data transfer into S3","S3TA charge","Transfer in from the internet is always free; S3TA bills only when it actually accelerated","Q10, L1.3"],
+["Instance store","EBS Provisioned IOPS (io1)","Instance store: high random I/O, included in the instance price, temporary; io1 costs extra","Q14"],
+["st1 / sc1 (HDD)","gp2 / io1 (SSD), instance store","HDD types can't be boot volumes; the SSD types and instance store can","Q17"],
+["Amazon EFS","Amazon S3","EFS is a POSIX file system with in-place edits; S3 objects can't be edited in place","Q41"],
+["EFS + inter-region VPC peering","EFS copy in each Region","Peering keeps one shared file; copies mean each team edits its own file","Q41"],
+["FSx for Windows File Server","FSx for Lustre","Windows: SMB, Active Directory, DFS namespaces. Lustre: HPC parallel speed, linked to S3","Q50, Q61"],
+["FSx for Lustre","Amazon EMR / AWS Glue","Lustre is fast parallel file storage; EMR runs big-data clusters and Glue runs batch ETL","Q61"],
+["Target tracking","Step / simple scaling","Target tracking holds a metric at a target value; step and simple act on alarm thresholds","Q11"],
+["AZ rebalancing","Health-check replacement","Rebalancing launches new instances before terminating old ones; health replacement terminates first, then launches","Q54"],
+["Cluster placement group","Spread / partition groups","Cluster packs one AZ for low latency (HPC); spread = distinct racks, max 7 per AZ; partition = Hadoop, Cassandra, Kafka","Q59"],
+["ECS on Fargate","EKS self-managed / EKS Anywhere","Fargate: no servers or patching; self-managed EKS and EKS Anywhere leave nodes, OS and upgrades to you","Q20"],
+["AWS Lambda","Step Functions / EventBridge","Lambda runs lightweight validation cheaply; Step Functions manages workflows; EventBridge routes events and runs no logic","Q20"],
+["Global Accelerator","Amazon CloudFront","Global Accelerator proxies TCP/UDP with static IPs and fast regional failover; CloudFront caches HTTP content at the edge","Q5"],
+["Global Accelerator","Elastic Load Balancing","Global Accelerator manages traffic across Regions; ELB balances within one Region and is its typical endpoint","Q5"],
+["CloudFront custom origin","Route 53 geoproximity","CloudFront serves users from nearby edge locations; geoproximity still sends them to the same far-away servers","Q30"],
+["Direct Connect + VPN","Direct Connect alone","Add an IPsec VPN when the dedicated link must also be encrypted (exam answer)","Q34","","Q34"],
+["Site-to-Site VPN","Direct Connect","VPN: over the internet, quick to set up, low to modest bandwidth. Direct Connect: dedicated, consistent, high throughput","Q34"],
+["Transit Gateway","Direct Connect","Transit Gateway is a routing hub for VPCs and on-prem networks; it isn't a low-latency link by itself","Q34"],
+["RDS Proxy","ElastiCache","RDS Proxy pools database connections under load; a cache isn't durable storage for transactions","Q58"],
+["SQS buffering","API Gateway throttling","SQS absorbs bursts and processes them later; throttling delays or rejects customers","Q58"],
+["Aurora writer","Read replicas","Only the writer takes writes; read replicas are read-only","Q58"],
+["Babelfish","AWS SCT + AWS DMS","Babelfish lets Aurora PostgreSQL understand T-SQL; SCT converts the schema and DMS moves the data. Use both","Q64"],
+["ElastiCache for Redis / DAX","DynamoDB / Neptune / Aurora","Redis and DAX are in-memory; DynamoDB, Neptune and Aurora aren't","Q65"],
+["Kinesis Data Streams + Lambda","SQS / SNS options with EC2","Kinesis keeps record order and replays to multiple apps; the other options lost on EC2 management overhead","Q15"],
+["REST API","WebSocket API","REST is stateless HTTP; WebSocket is stateful and full-duplex","Q12"],
+["Redshift ML","SageMaker notebooks / Aurora ML / Athena ML","Redshift ML trains models in SQL inside an MPP warehouse; notebooks need Python, Aurora ML suits transactional workloads, Athena ML skips the warehouse","Q26","Q26"],
+["Amazon Comprehend","Lookout for Vision / Transcribe / SageMaker","Comprehend = managed text NLP; Lookout for Vision = images; Transcribe = audio; SageMaker = build your own (needs ML experts)","Q9"],
+["Redshift Serverless","Amazon RDS for PostgreSQL","Redshift is an MPP warehouse for big aggregations; RDS is built for transactional workloads","Q26"]
+];
+/*END*/
+/*LOGIC*/
+const INT=[0,1,3,7,16];
+const ROOMS=[
+{t:"s3",name:"Loading dock",short:"S3 transfer",c:"#E69F00",fg:"#0d0f1a",icon:'<rect x="2" y="7" width="12" height="9"/><path d="M14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'},
+{t:"ec2",name:"Tool room",short:"EC2 storage",c:"#56B4E9",fg:"#0d0f1a",icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18"/><circle cx="17" cy="8.5" r="1"/><circle cx="17" cy="15.5" r="1"/>'},
+{t:"fs",name:"Archive",short:"File systems",c:"#009E73",fg:"#ffffff",icon:'<path d="M3 7h6l2 2h10v10H3z"/>'},
+{t:"cmp",name:"Engine room",short:"Scaling, placement",c:"#0072B2",fg:"#ffffff",icon:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>'},
+{t:"net",name:"Departure hall",short:"Edge, hybrid",c:"#D55E00",fg:"#ffffff",icon:'<path d="M2 14l20-7-7 13-3-6z"/>'},
+{t:"db",name:"Vault",short:"Databases, caching",c:"#CC79A7",fg:"#0d0f1a",icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v1M12 15v1M8 12h1M15 12h1"/>'},
+{t:"svl",name:"Mailroom",short:"Serverless, APIs",c:"#882255",fg:"#ffffff",icon:'<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 7l9 6 9-6"/>'},
+{t:"ml",name:"Observatory",short:"Analytics, ML",c:"#44AA99",fg:"#0d0f1a",icon:'<path d="M4 18a8 8 0 0 1 16 0z"/><path d="M12 10l5-6"/><path d="M3 21h18"/>'}];
+/* Anchor objects: the 22 services that appear as a pick in 2+ rows of R (pick counts, all matches):
+   prefix=3; multi=4; s3ta=2; free=3; istore=4; ebs=5; efs=2; fsxw=2; lustre=3; thermo=2; door=2; place=4; taxi=2; ga=4; cf=3; board=3; ledger=3; belt=2; api=4; light=4; wh=3; glue=2 */
+const ANCHORS=[
+{id:"prefix",t:"s3",name:"Toll plaza (S3 prefixes)",re:/prefix/i,hook:"Every lane is a prefix: 3,500 writes/s and 5,500 reads/s each. Add lanes, not buckets.",svg:'<rect class="af" x="6" y="10" width="52" height="8" rx="2"/><rect x="10" y="22" width="8" height="10"/><rect x="28" y="22" width="8" height="10"/><rect x="46" y="22" width="8" height="10"/><path d="M6 36h52M23 36v22M41 36v22"/>'},
+{id:"multi",t:"s3",name:"Parcels on parallel lanes (multipart)",re:/multipart/i,hook:"Split the file into parts that travel side by side; a failed part is resent alone.",svg:'<rect class="af" x="6" y="8" width="14" height="10"/><rect class="af" x="6" y="22" width="14" height="10"/><rect class="af" x="6" y="36" width="14" height="10"/><rect class="af" x="6" y="50" width="14" height="10"/><path d="M24 13h30M24 27h30M24 41h30M24 55h30M50 9l5 4-5 4M50 23l5 4-5 4M50 37l5 4-5 4M50 51l5 4-5 4"/>'},
+{id:"s3ta",t:"s3",name:"Express on-ramp (S3 Transfer Acceleration)",re:/Transfer Acceleration/i,hook:"Join at the nearest edge location, then ride the AWS backbone to a far-away bucket.",svg:'<path d="M4 46h56M4 58h56"/><path d="M10 14c14 0 24 10 28 30"/><path d="M33 39l5 6 3-7"/><circle class="af" cx="10" cy="14" r="6"/>'},
+{id:"free",t:"s3",name:"Toll-free inbound door (transfer pricing)",re:/charge|Storage and requests/,hook:"Data coming in is free; S3TA bills only if it accelerated. Storage and requests still cost.",svg:'<rect class="af" x="20" y="8" width="28" height="50"/><circle cx="42" cy="34" r="2"/><path d="M2 34h12M9 29l5 5-5 5"/><text x="34" y="26" text-anchor="middle">$0</text>'},
+{id:"istore",t:"ec2",name:"Scratchpad bolted to the desk (instance store)",re:/instance store/i,hook:"Fast random I/O, temporary, already in the instance price.",svg:'<rect class="af" x="12" y="10" width="40" height="46" rx="3"/><path d="M20 24h24M20 34h24M20 44h16M18 4v10M28 4v10M38 4v10M46 4v10"/>'},
+{id:"ebs",t:"ec2",name:"Two EBS shelves (SSD vs HDD)",re:/\b(st1|sc1|gp2)\b|SSD|HDD/,hook:"Top shelf SSD (gp2/io1): small fast I/O, can boot. Bottom shelf HDD (st1/sc1): big streams, never boots.",svg:'<text x="32" y="11" text-anchor="middle">SSD</text><rect class="af" x="10" y="15" width="10" height="11"/><rect class="af" x="27" y="15" width="10" height="11"/><rect class="af" x="44" y="15" width="10" height="11"/><path d="M6 27h52M6 57h52"/><rect x="10" y="38" width="44" height="18" rx="9"/><text x="32" y="51" text-anchor="middle">HDD</text>'},
+{id:"efs",t:"fs",name:"One shared notebook (Amazon EFS)",re:/EFS (via|\()/,hook:"One POSIX file everyone edits in place, reachable from other Regions through VPC peering.",svg:'<path class="af" d="M32 16c-8-5-18-5-26-2v40c8-3 18-3 26 2c8-5 18-5 26-2V14c-8-3-18-3-26 2z"/><path d="M32 16v40"/>'},
+{id:"fsxw",t:"fs",name:"Badge-reader filing cabinet (FSx for Windows)",re:/FSx for Windows/,hook:"SMB drawers, an Active Directory badge reader, DFS folders up to hundreds of PB.",svg:'<rect class="af" x="12" y="6" width="30" height="52"/><path d="M12 23h30M12 40h30M23 14h8M23 31h8M23 48h8"/><rect x="47" y="20" width="11" height="15" rx="2"/><circle cx="52.5" cy="27.5" r="2"/>'},
+{id:"lustre",t:"fs",name:"Pit lane wired to an S3 warehouse (FSx for Lustre)",re:/Lustre/,hook:"Parallel speed for HPC; shows S3 objects as files and writes changes back.",svg:'<rect x="4" y="20" width="36" height="24" rx="12"/><path class="af" d="M14 32h16"/><path d="M40 32h8"/><path class="af" d="M48 24h12l-2 18h-8z"/>'},
+{id:"thermo",t:"cmp",name:"Thermostat set to 50% (target tracking)",re:/Target tracking|creates and manages/i,hook:"Set a target value; Auto Scaling adds or removes capacity and manages the alarms itself.",svg:'<circle class="af" cx="32" cy="32" r="22"/><path d="M32 32V14"/><circle cx="32" cy="32" r="3"/><text x="32" y="50" text-anchor="middle">50%</text>'},
+{id:"door",t:"cmp",name:"Revolving door (Auto Scaling order)",re:/^Rebalance|^Terminate it/,hook:"Rebalancing lets the new instance in before the old one leaves; an unhealthy one leaves first.",svg:'<circle cx="32" cy="32" r="24"/><path d="M32 8v48M8 32h48"/><path class="af" d="M32 32L49 15A24 24 0 0 1 56 32z"/>'},
+{id:"place",t:"cmp",name:"Huddle, racks, walls (placement groups)",re:/placement group/i,hook:"Cluster huddles in one AZ; spread puts one per rack (max 7 per AZ); partition walls off groups.",svg:'<circle class="af" cx="12" cy="18" r="3"/><circle class="af" cx="19" cy="18" r="3"/><circle class="af" cx="12" cy="25" r="3"/><circle class="af" cx="19" cy="25" r="3"/><rect x="28" y="10" width="9" height="22"/><rect x="42" y="10" width="9" height="22"/><circle class="af" cx="32.5" cy="21" r="2.5"/><circle class="af" cx="46.5" cy="21" r="2.5"/><rect x="6" y="40" width="52" height="18"/><path d="M32 40v18"/><circle class="af" cx="14" cy="49" r="3"/><circle class="af" cx="22" cy="49" r="3"/><circle class="af" cx="42" cy="49" r="3"/><circle class="af" cx="50" cy="49" r="3"/>'},
+{id:"taxi",t:"cmp",name:"Taxi (ECS on Fargate)",re:/Fargate/,hook:"You bring the container; someone else maintains the car. No servers to patch.",svg:'<path class="af" d="M6 40l6-14h40l6 14v10H6z"/><rect x="24" y="16" width="16" height="8"/><circle cx="18" cy="50" r="5"/><circle cx="46" cy="50" r="5"/>'},
+{id:"ga",t:"net",name:"Two fixed gates (Global Accelerator)",re:/Global Accelerator/,hook:"Static IPs that never change; the corridor behind them switches Regions fast. Carries TCP and UDP.",svg:'<rect class="af" x="6" y="12" width="18" height="36"/><rect class="af" x="40" y="12" width="18" height="36"/><text x="15" y="34" text-anchor="middle">IP</text><text x="49" y="34" text-anchor="middle">IP</text><path d="M18 56c8 6 20 6 28 0M42 52l4 4-5 2"/>'},
+{id:"cf",t:"net",name:"Corner shop with stocked copies (CloudFront)",re:/CloudFront/,hook:"Copies of HTTP content wait at an edge near the customer; the origin can stay far away.",svg:'<path d="M8 26h48v30H8z"/><path class="af" d="M4 26l6-12h44l6 12z"/><rect class="af" x="14" y="36" width="10" height="10"/><rect class="af" x="28" y="36" width="10" height="10"/><rect x="44" y="38" width="8" height="18"/>'},
+{id:"board",t:"db",name:"Whiteboard (ElastiCache for Redis, DAX)",re:/Redis|DAX/,hook:"Everything held in memory and read instantly. DynamoDB, Neptune and Aurora aren't whiteboards.",svg:'<rect class="af" x="6" y="8" width="52" height="34"/><path d="M14 26c6-10 10 10 16 0s10 10 16 0M20 42l-6 16M44 42l6 16"/>'},
+{id:"ledger",t:"db",name:"Big relational ledger (Amazon Aurora)",re:/^(?!Babelfish).*Aurora/,hook:"MySQL- and PostgreSQL-compatible pages that grow to 128 TB. Durable, not in-memory.",svg:'<rect class="af" x="10" y="10" width="44" height="12" rx="2"/><rect class="af" x="10" y="26" width="44" height="12" rx="2"/><rect class="af" x="10" y="42" width="44" height="12" rx="2"/><text x="32" y="35.5" text-anchor="middle">SQL</text>'},
+{id:"belt",t:"svl",name:"Rewindable conveyor belt (Kinesis Data Streams)",re:/Kinesis Data Streams/,hook:"Keeps records in order and replays them to several stations.",svg:'<rect x="4" y="34" width="56" height="14" rx="7"/><circle cx="12" cy="41" r="3"/><circle cx="32" cy="41" r="3"/><circle cx="52" cy="41" r="3"/><rect class="af" x="10" y="20" width="10" height="12"/><rect class="af" x="27" y="20" width="10" height="12"/><rect class="af" x="44" y="20" width="10" height="12"/><path d="M50 58H14M20 53l-6 5 6 5"/>'},
+{id:"api",t:"svl",name:"Front door with two locks (API Gateway)",re:/API Gateway/,hook:"REST: every visit is fresh (stateless). WebSocket: the door stays open both ways (stateful).",svg:'<path class="af" d="M16 58V20a16 16 0 0 1 32 0v38z"/><circle cx="40" cy="38" r="2"/><path d="M2 30h10M6 26l-4 4 4 4M52 30h10M58 26l4 4-4 4"/>'},
+{id:"light",t:"svl",name:"Motion-sensor light (AWS Lambda)",re:/Lambda/,hook:"An event switches it on; lightweight work with no server to patch.",svg:'<circle class="af" cx="32" cy="26" r="14"/><path d="M26 40h12v8H26zM28 52h8M6 26h6M52 26h6M14 10l4 4M50 10l-4 4"/>'},
+{id:"wh",t:"ml",name:"Warehouse with parallel forklifts (Redshift)",re:/Redshift/,hook:"An MPP warehouse for big aggregations; with Redshift ML, analysts train models in SQL.",svg:'<path class="af" d="M6 26L32 10l26 16v30H6z"/><path d="M16 56V34M26 56V34M38 56V34M48 56V34"/>'},
+{id:"glue",t:"ml",name:"Funnel (AWS Glue)",re:/\bGlue\b/,hook:"Serverless batch ETL: pour raw data in, cleaned data out.",svg:'<path class="af" d="M8 10h48L36 34v18l-8 6V34z"/>'}];
+const STOP=new Set("amazon aws the and with for use not only from into your its via can each one".split(" "));
+const norm=s=>String(s).toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9+ ]+/g," ").replace(/\s+/g," ").trim();
+const toks=s=>norm(s).split(" ").filter(w=>(w.length>=3||/\d/.test(w))&&!STOP.has(w)&&w!=="+");
+const addDays=(d,n)=>{const t=new Date(d+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const refList=s=>s.split(/,\s*/);
+const CARDS=R.map((a,i)=>({id:i,t:a[0],trig:a[1],pick:a[2],hook:a[3],not:a[4],refs:a[5],kc:a[6]||"",up:a[7]||"",taught:refList(a[5]).some(r=>r[0]==="L")}));
+const roomOf=t=>ROOMS.find(r=>r.t===t);
+const similar=(a,b)=>{const ta=toks(a),tb=toks(b);if(!ta.length||!tb.length)return norm(a)===norm(b);const n=ta.filter(w=>tb.includes(w)).length;return n/Math.min(ta.length,tb.length)>=0.6};
+function optionsFor(c){
+ const r=rng(c.id*7919+13);const opts=[c.pick];
+ const ok=x=>x&&!opts.some(o=>norm(o)===norm(x));
+ if(c.not&&ok(c.not))opts.push(c.not);
+ const take=list=>{for(const d of shuffle(list,r)){if(opts.length>=4)return;if(ok(d.pick)&&!similar(d.pick,c.pick))opts.push(d.pick)}};
+ take(CARDS.filter(d=>d.t===c.t&&d.id!==c.id));
+ take(CARDS.filter(d=>d.t!==c.t));
+ return shuffle(opts,r);
+}
+const anchorFor=c=>ANCHORS.find(a=>a.t===c.t&&a.re.test(c.pick))||ANCHORS.find(a=>a.re.test(c.pick))||null;
+const sideToks=label=>label.split(" / ").map(s=>toks(s.replace(/\balone\b/i,""))).filter(x=>x.length);
+const hitN=(label,text)=>{const tt=toks(text);if(!tt.length)return 0;let best=0;for(const st of sideToks(label)){if(st.every(w=>tt.some(x=>x.slice(0,6)===w.slice(0,6))))best=Math.max(best,st.length);else if(tt.length>=2&&tt.every(w=>st.includes(w)))best=Math.max(best,tt.length)}return best};
+function whyTrap(c){
+ const trap=c.not;let best=null,bs=0;
+ for(const p of P){
+  const shares=refList(p[3]).some(r=>refList(c.refs).includes(r));
+  const tm=n=>n>=2||(n>=1&&shares),pm=n=>n>=1&&shares;
+  const tA=trap&&tm(hitN(p[0],trap)),tB=trap&&tm(hitN(p[1],trap)),pA=pm(hitN(p[0],c.pick)),pB=pm(hitN(p[1],c.pick));
+  let s=0;if((tA&&pB)||(tB&&pA))s=5;else if(tA||tB)s=3;else if(pA||pB)s=2;
+  if(s&&shares)s+=1;
+  if(s>bs){bs=s;best=p}
+ }
+ if(best)return{src:"pair",text:best[2],label:"Look-alike pair: "+best[0]+" vs "+best[1]+" ("+best[3]+")"};
+ if(trap){const t=norm(trap);const r=CARDS.find(d=>d.id!==c.id&&t.length>2&&(norm(d.pick)===t||norm(d.pick).startsWith(t)));if(r)return{src:"row",text:"The trap is for: "+r.trig,label:"Row: "+r.pick+" ("+r.refs+")"}}
+ if(c.kc)return{src:"kc",text:KC[c.kc],label:"Key check "+c.kc};
+ if(c.up)return{src:"up",text:UP[c.up],label:"Update "+c.up};
+ return{src:"none",text:"Re-read the deciding words in the stem.",label:""};
+}
+function typedRight(typed,pick,trap){
+ const tp=toks(pick),tt=toks(typed);if(!tp.length||!tt.length)return norm(typed)===norm(pick);
+ const hit=tp.filter(w=>tt.includes(w)).length,hitTrap=trap?toks(trap).filter(w=>tt.includes(w)).length:0;
+ if(trap&&hitTrap>=hit)return false;
+ return hit>=Math.min(2,tp.length)||(hit>=1&&hit/tt.length>=0.5);
+}
+const isDue=(st,id,day)=>!st.c[id]||st.c[id].d<=day;
+function review(st,id,right,day){
+ const cur=st.c[id];const b0=cur?cur.b:1;const b=right?Math.min(5,b0+1):1;
+ st.c[id]={b,d:addDays(day,INT[b-1]),n:(cur?cur.n:0)+1,r:(cur?cur.r:0)+(right?1:0)};
+ st.days[day]=(st.days[day]||0)+1;
+ return st.c[id];
+}
+function buildSession(st,day,taughtOnly,n){
+ n=n||20;
+ const pool=CARDS.filter(c=>(!taughtOnly||c.taught)&&isDue(st,c.id,day));
+ const seen=pool.filter(c=>st.c[c.id]).sort((a,b)=>st.c[a.id].d.localeCompare(st.c[b.id].d)||st.c[a.id].b-st.c[b.id].b||a.id-b.id);
+ const byRoom=ROOMS.map(r=>pool.filter(c=>!st.c[c.id]&&c.t===r.t));
+ const fresh=[];let k=0;while(byRoom.some(x=>x.length)){const q=byRoom[k%byRoom.length];if(q.length)fresh.push(q.shift());k++}
+ const rem=seen.concat(fresh),seq=[];let broken=false;
+ while(seq.length<n&&rem.length){
+  const L=seq.length;let i=rem.findIndex(c=>!(L>=2&&seq[L-1].t===c.t&&seq[L-2].t===c.t));
+  if(i<0){broken=true;i=0}
+  seq.push(rem.splice(i,1)[0]);
+ }
+ return{cards:seq.map(c=>c.id),broken,due:pool.length};
+}
+function roomStats(st,t){
+ const cs=CARDS.filter(c=>c.t===t),seen=cs.filter(c=>st.c[c.id]);
+ const mastered=cs.filter(c=>st.c[c.id]&&st.c[c.id].b>=4).length;
+ const pct=Math.round(100*cs.reduce((s,c)=>s+(st.c[c.id]?(st.c[c.id].b-1)/4:0),0)/cs.length);
+ return{n:cs.length,seen:seen.length,mastered,pct,state:!seen.length?"new":mastered/cs.length>=0.8?"mastered":"learning"};
+}
+function splitTell(t){let i=t.indexOf(";");if(i>0)return[t.slice(0,i).trim(),t.slice(i+1).trim()];i=t.indexOf(". ");if(i>0)return[t.slice(0,i+1).trim(),t.slice(i+2).trim()];return null}
+function maskNames(text,p){
+ const words=new Set();
+ for(const lab of [p[0],p[1]]){for(const w of toks(lab))words.add(w);const parts=lab.replace(/\(.*?\)/g,"").split(/\s+/).filter(Boolean);words.add(parts.map(w=>/\d/.test(w)?w:w[0]).join("").toLowerCase())}
+ let out=text;for(const w of words){if(w.length<2)continue;out=out.replace(new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),"▢▢▢")}
+ return out;
+}
+function pairPrompts(p){
+ const refs=refList(p[3]),out=[];
+ for(const c of CARDS){
+  if(!refList(c.refs).some(r=>refs.includes(r)))continue;
+  const a=hitN(p[0],c.pick),b=hitN(p[1],c.pick);
+  if(a>b)out.push({cue:c.trig,ans:0,src:"Row ("+c.refs+")"});else if(b>a)out.push({cue:c.trig,ans:1,src:"Row ("+c.refs+")"});
+ }
+ const h=splitTell(p[2]);
+ if(h){if(out.length<3)out.push({cue:maskNames(h[0],p),ans:0,src:"The tell"});if(out.length<3)out.push({cue:maskNames(h[1],p),ans:1,src:"The tell"})}
+ else if(out.length<3)out.push({cue:maskNames(p[2],p),ans:0,src:"The tell"});
+ return out.slice(0,3);
+}
+/*ENDLOGIC*/
+const MECH=[
+{id:"m1",title:"S3 prefixes: one lane vs many",steps:["One prefix accepts about 3,500 writes/s (5,500 reads/s).","Past that, S3 answers 503 Slow Down and requests fail.","Spread keys across prefixes: each prefix is its own lane with its own 3,500 writes/s."],
+svg:'<text class="mt" x="150" y="24" text-anchor="middle">One prefix</text><text class="mt" x="480" y="24" text-anchor="middle">Several prefixes</text>'+
+'<circle class="mr k-rej" cx="60" cy="100" r="8" style="--d:.2s;--bx:-26px"/><circle class="mi k-drop" cx="105" cy="100" r="8" style="--d:.3s"/><circle class="mi k-drop" cx="135" cy="100" r="8" style="--d:.4s"/><circle class="mi k-drop" cx="165" cy="100" r="8" style="--d:.5s"/><circle class="mi k-drop" cx="195" cy="100" r="8" style="--d:.6s"/><circle class="mr k-rej" cx="240" cy="100" r="8" style="--d:.7s;--bx:26px"/>'+
+'<rect class="mb" x="80" y="120" width="140" height="56" rx="6"/><text class="mt" x="150" y="144" text-anchor="middle">uploads/</text><text class="ms" x="150" y="163" text-anchor="middle">3,500 writes/s</text><text class="mrt k-in" x="150" y="206" text-anchor="middle" style="--d:1.5s">Overflow: 503 Slow Down</text>'+
+'<circle class="mi k-drop" cx="385" cy="100" r="8" style="--d:2.4s"/><circle class="mi k-drop" cx="415" cy="100" r="8" style="--d:2.5s"/><circle class="mi k-drop" cx="475" cy="100" r="8" style="--d:2.6s"/><circle class="mi k-drop" cx="505" cy="100" r="8" style="--d:2.7s"/><circle class="mi k-drop" cx="565" cy="100" r="8" style="--d:2.8s"/><circle class="mi k-drop" cx="595" cy="100" r="8" style="--d:2.9s"/>'+
+'<rect class="mb" x="360" y="120" width="80" height="56" rx="6"/><rect class="mb" x="450" y="120" width="80" height="56" rx="6"/><rect class="mb" x="540" y="120" width="80" height="56" rx="6"/><text class="mt" x="400" y="144" text-anchor="middle">custA/</text><text class="mt" x="490" y="144" text-anchor="middle">custB/</text><text class="mt" x="580" y="144" text-anchor="middle">custC/</text><text class="ms" x="400" y="163" text-anchor="middle">3,500/s</text><text class="ms" x="490" y="163" text-anchor="middle">3,500/s</text><text class="ms" x="580" y="163" text-anchor="middle">3,500/s</text><text class="ms k-in" x="490" y="206" text-anchor="middle" style="--d:3.6s">Each prefix adds its own lane</text>',
+check:{q:"Uploads to one prefix fail at 5,000+ writes/s. The most cost-efficient fix?",o:["Customer-specific prefixes in one bucket","Turn on S3 Transfer Acceleration","New bucket per customer","Replace S3 with EFS"],a:0,why:"One prefix takes about 3,500 writes/s; prefixes are free and unlimited (Q1, L1.1)."}},
+{id:"m2",title:"Multipart + S3 Transfer Acceleration",steps:["Multipart splits the file into parts that upload in parallel (more lanes).","With S3TA the parts enter AWS at the nearest edge location.","They ride the AWS backbone to the far-away bucket (a better road).","Multipart is recommended above 100 MB and required above 5 GB."],
+svg:'<rect class="mb" x="24" y="56" width="96" height="124" rx="6"/><text class="mt" x="72" y="44" text-anchor="middle">2 GB file</text>'+
+'<rect class="mi k-slide" x="180" y="86" width="56" height="12" rx="3" style="--d:.3s"/><rect class="mi k-slide" x="180" y="104" width="56" height="12" rx="3" style="--d:.4s"/><rect class="mi k-slide" x="180" y="122" width="56" height="12" rx="3" style="--d:.5s"/><rect class="mi k-slide" x="180" y="140" width="56" height="12" rx="3" style="--d:.6s"/><text class="ms" x="208" y="174" text-anchor="middle">parts in parallel</text>'+
+'<g class="k-in" style="--d:1.4s"><rect class="mb" x="262" y="96" width="120" height="48" rx="8"/><text class="mt" x="322" y="125" text-anchor="middle">Edge location</text></g>'+
+'<rect class="mi k-grow" x="386" y="117" width="110" height="6" rx="3" style="--d:2.2s"/><text class="ms k-in" x="441" y="106" text-anchor="middle" style="--d:2.4s">AWS backbone</text>'+
+'<g class="k-in" style="--d:3s"><rect class="mb" x="500" y="96" width="120" height="48" rx="8"/><text class="mt" x="560" y="125" text-anchor="middle">S3 bucket</text></g>'+
+'<path class="mdash" d="M72 182v26h488v-60"/><text class="ms" x="320" y="224" text-anchor="middle">Without S3TA: the public internet</text>',
+check:{q:"Fastest way to upload a 2 GB daily file to a far-away bucket?",o:["Multipart upload + S3 Transfer Acceleration","Multipart upload alone","A single-operation upload","FTP to EC2, then copy"],a:0,why:"More lanes (multipart) plus a better road (S3TA) (Q37, L1.2)."}},
+{id:"m3",title:"Auto Scaling: who goes first?",steps:["AZ rebalancing: Auto Scaling launches the new instance first.","Then it terminates the old one, so availability never drops.","Health-check replacement: the unhealthy instance is terminated first.","Then a replacement is launched."],
+svg:'<text class="mt" x="20" y="28">AZ rebalancing</text><rect class="mb" x="140" y="40" width="200" height="70" rx="6"/><rect class="mb" x="360" y="40" width="260" height="70" rx="6"/><text class="ms" x="150" y="56">AZ A</text><text class="ms" x="370" y="56">AZ B</text>'+
+'<rect class="mi" x="170" y="66" width="30" height="30" rx="4"/><rect class="mi k-in" x="220" y="66" width="30" height="30" rx="4" style="--d:.6s"/><text class="mt k-in" x="262" y="86" style="--d:.8s">1 launch</text>'+
+'<rect class="mi" x="390" y="66" width="30" height="30" rx="4"/><rect class="mi" x="436" y="66" width="30" height="30" rx="4"/><rect class="mi k-out" x="482" y="66" width="30" height="30" rx="4" style="--d:1.8s"/><text class="mt k-in" x="524" y="86" style="--d:2s">2 terminate</text>'+
+'<text class="mt" x="20" y="142">Health replacement</text><rect class="mb" x="140" y="154" width="480" height="62" rx="6"/>'+
+'<rect class="mi" x="170" y="170" width="30" height="30" rx="4"/><rect class="mr k-out" x="220" y="170" width="30" height="30" rx="4" style="--d:3.2s"/><text class="mt k-in" x="262" y="190" style="--d:3.4s">1 terminate unhealthy</text><rect class="mi k-in" x="440" y="170" width="30" height="30" rx="4" style="--d:4.4s"/><text class="mt k-in" x="482" y="190" style="--d:4.6s">2 launch</text>',
+check:{q:"An instance fails the ELB health check. What does Auto Scaling do first?",o:["Terminates it, then launches a replacement","Launches a replacement, then terminates it","Terminates and launches at the same time","Rebalances the Availability Zones"],a:0,why:"Health replacement terminates first; only AZ rebalancing launches first (Q54)."}},
+{id:"m4",title:"Placement groups: huddle, racks, walls",steps:["Cluster: instances pack into one AZ for low latency and high throughput (HPC).","Spread: each instance on distinct hardware, at most 7 running per AZ per group.","Partition: groups don't share hardware; for Hadoop, Cassandra and Kafka (max 7 partitions per AZ)."],
+svg:'<text class="mt" x="110" y="26" text-anchor="middle">Cluster</text><text class="mt" x="320" y="26" text-anchor="middle">Spread</text><text class="mt" x="530" y="26" text-anchor="middle">Partition</text>'+
+'<rect class="mb" x="30" y="40" width="160" height="140" rx="8"/><text class="ms" x="110" y="196" text-anchor="middle">one AZ, close together</text>'+
+'<rect class="mi k-from" x="82" y="86" width="24" height="24" rx="4" style="--d:.2s;--fx:-40px;--fy:-30px"/><rect class="mi k-from" x="112" y="86" width="24" height="24" rx="4" style="--d:.3s;--fx:40px;--fy:-30px"/><rect class="mi k-from" x="82" y="116" width="24" height="24" rx="4" style="--d:.4s;--fx:-40px;--fy:30px"/><rect class="mi k-from" x="112" y="116" width="24" height="24" rx="4" style="--d:.5s;--fx:40px;--fy:30px"/>'+
+'<rect class="mb" x="238" y="40" width="36" height="140" rx="4"/><rect class="mb" x="282" y="40" width="36" height="140" rx="4"/><rect class="mb" x="326" y="40" width="36" height="140" rx="4"/><rect class="mb" x="370" y="40" width="36" height="140" rx="4"/>'+
+'<rect class="mi k-in" x="244" y="98" width="24" height="24" rx="4" style="--d:1.6s"/><rect class="mi k-in" x="288" y="98" width="24" height="24" rx="4" style="--d:1.8s"/><rect class="mi k-in" x="332" y="98" width="24" height="24" rx="4" style="--d:2s"/><rect class="mi k-in" x="376" y="98" width="24" height="24" rx="4" style="--d:2.2s"/><text class="ms" x="322" y="196" text-anchor="middle">one per rack, max 7 per AZ</text>'+
+'<rect class="mb" x="450" y="40" width="160" height="140" rx="8"/><path class="ml k-in" d="M530 40v140" style="--d:3.2s"/>'+
+'<rect class="mi k-in" x="470" y="86" width="24" height="24" rx="4" style="--d:3.6s"/><rect class="mi k-in" x="470" y="120" width="24" height="24" rx="4" style="--d:3.7s"/><rect class="mi k-in" x="566" y="86" width="24" height="24" rx="4" style="--d:3.8s"/><rect class="mi k-in" x="566" y="120" width="24" height="24" rx="4" style="--d:3.9s"/><text class="ms" x="530" y="196" text-anchor="middle">walled groups (Kafka, Hadoop)</text>',
+check:{q:"A tightly coupled HPC job needs the lowest network latency. Which placement group?",o:["Cluster","Spread","Partition","An Auto Scaling group"],a:0,why:"Cluster packs instances close together in one AZ (Q59)."}},
+{id:"m5",title:"Global Accelerator vs CloudFront",steps:["Global Accelerator gives users two static IPs and proxies TCP or UDP to a Region.","If that Region fails, traffic shifts fast to another Region; the IPs don't change.","CloudFront keeps cached copies of HTTP content at an edge location near users.","Users are served from the edge; the origin can stay far away (even on-premises)."],
+svg:'<text class="mt" x="150" y="24" text-anchor="middle">Global Accelerator</text><text class="mt" x="480" y="24" text-anchor="middle">CloudFront</text>'+
+'<circle class="mg" cx="34" cy="120" r="14"/><text class="ms" x="34" y="152" text-anchor="middle">users</text><rect class="mb" x="70" y="100" width="70" height="40" rx="6"/><text class="mt" x="105" y="118" text-anchor="middle">2 static</text><text class="mt" x="105" y="133" text-anchor="middle">IPs</text>'+
+'<rect class="mb" x="190" y="44" width="110" height="44" rx="6"/><text class="mt" x="245" y="71" text-anchor="middle">Region A</text><rect class="mb" x="190" y="152" width="110" height="44" rx="6"/><text class="mt" x="245" y="179" text-anchor="middle">Region B</text>'+
+'<path class="ml k-out" d="M140 112L188 70" style="--d:1.6s"/><path class="ml k-in" d="M140 128L188 172" style="--d:2.4s;stroke:var(--indt);stroke-width:3"/><text class="mrt k-in" x="245" y="104" text-anchor="middle" style="--d:1.6s">Region A down</text><text class="ms" x="150" y="222" text-anchor="middle">TCP or UDP, fast regional failover</text>'+
+'<circle class="mg" cx="350" cy="120" r="14"/><text class="ms" x="350" y="152" text-anchor="middle">users</text><rect class="mb" x="400" y="96" width="120" height="48" rx="6"/><text class="mt" x="460" y="125" text-anchor="middle">Edge location</text><rect class="mb" x="560" y="96" width="70" height="48" rx="6"/><text class="ms" x="595" y="125" text-anchor="middle">origin</text>'+
+'<path class="mdash" d="M520 120h38"/><rect class="mi k-drop" x="448" y="68" width="24" height="20" rx="3" style="--d:3.4s"/><text class="ms k-in" x="482" y="83" style="--d:3.6s">cached copy</text><path class="ml k-in" d="M366 120h32" style="--d:4.2s;stroke:var(--indt);stroke-width:3"/><text class="ms" x="480" y="222" text-anchor="middle">HTTP content served from the edge</text>',
+check:{q:"A UDP game needs fast regional failover and keeps its own DNS. Pick:",o:["AWS Global Accelerator","Amazon CloudFront","Amazon Route 53","Elastic Load Balancing"],a:0,why:"UDP + static IPs + fast regional failover = Global Accelerator; the own-DNS clue rules out Route 53 (Q5)."}},
+{id:"m6",title:"A write spike on Aurora",steps:["Throttling only slows or rejects customers; it adds no capacity.","Read replicas are read-only, so writes can't go there.","An SQS queue absorbs the burst; Auto Scaling workers process it asynchronously.","RDS Proxy pools connections, so Aurora isn't flooded with new ones."],
+svg:'<text class="mt" x="20" y="30">Throttling</text><circle class="mi" cx="150" cy="26" r="7"/><circle class="mr k-rej" cx="180" cy="26" r="7" style="--d:.3s;--bx:-40px"/><circle class="mr k-rej" cx="205" cy="26" r="7" style="--d:.5s;--bx:-40px"/><rect class="mb" x="230" y="10" width="110" height="32" rx="6"/><text class="ms" x="285" y="31" text-anchor="middle">gate</text><text class="mrt k-in" x="356" y="31" style="--d:1s">customers rejected</text>'+
+'<text class="mt" x="20" y="90">Read replica</text><path class="ml" d="M150 86h76"/><rect class="mb" x="230" y="70" width="110" height="32" rx="6"/><text class="ms" x="285" y="91" text-anchor="middle">replica</text><text class="mrt k-in" x="356" y="91" style="--d:1.8s">✕ read-only, no writes</text>'+
+'<text class="mt" x="20" y="166">SQS + RDS Proxy</text><circle class="mi k-slide" cx="160" cy="162" r="6" style="--d:2.6s"/><circle class="mi k-slide" cx="176" cy="162" r="6" style="--d:2.7s"/><circle class="mi k-slide" cx="192" cy="162" r="6" style="--d:2.8s"/>'+
+'<rect class="mb" x="215" y="140" width="96" height="44" rx="6"/><text class="mt" x="263" y="167" text-anchor="middle">SQS queue</text><rect class="mi k-grow" x="314" y="159" width="44" height="5" style="--d:3.4s"/>'+
+'<rect class="mb" x="362" y="140" width="100" height="44" rx="6"/><text class="mt" x="412" y="167" text-anchor="middle">RDS Proxy</text><rect class="mi k-grow" x="465" y="152" width="40" height="4" style="--d:4.2s"/><rect class="mi k-grow" x="465" y="166" width="40" height="4" style="--d:4.3s"/>'+
+'<rect class="mb" x="510" y="140" width="110" height="44" rx="6"/><text class="mt" x="565" y="167" text-anchor="middle">Aurora writer</text><text class="ms k-in" x="412" y="206" text-anchor="middle" style="--d:4.8s">pooled connections, steady writes</text>',
+check:{q:"Aurora times out during flash-sale writes and the database can't be redesigned. Best fix?",o:["SQS + Auto Scaling workers, plus RDS Proxy","API Gateway throttling","Send writes to read replicas","Cache purchases in ElastiCache before the DB write"],a:0,why:"Buffer the burst and pool connections; throttling rejects users and replicas can't write (Q58)."}}];
+/*UI*/
+const KEY="saa-hp-palace-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let canStore=true;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.c&&s.days)return s}catch(e){}return{v:1,c:{},days:{},mode:"choose",taught:false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){canStore=false;renderTop()}};
+try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t")}catch(e){canStore=false}
+let ST=load();
+const badge=t=>{const r=roomOf(t);return '<span class="badge" style="background:'+r.c+'" aria-hidden="true"><svg viewBox="0 0 24 24" style="stroke:'+r.fg+'">'+r.icon+"</svg></span>"};
+const ancSvg=(a,cls)=>'<div class="anc '+(cls||"")+'" style="color:'+roomOf(a.t).c+'" aria-hidden="true"><svg viewBox="0 0 64 64">'+a.svg+"</svg></div>";
+const jump=id=>{const el=$(id);if(el)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
+let TAB="sess",S=null,CUR=null,W={i:0,shown:false},CN={p:0,m:false,q:0,done:[]};
+const nice=d=>{const t=todayStr();if(d===t)return"today";if(d===addDays(t,1))return"tomorrow";return new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})};
+const dueCount=()=>CARDS.filter(c=>(!ST.taught||c.taught)&&isDue(ST,c.id,todayStr())).length;
+const nextDue=()=>{const t=todayStr();const ds=Object.values(ST.c).map(x=>x.d).filter(d=>d>t).sort();return ds[0]||null};
+function renderTop(){
+ const n=dueCount();$("dueN").textContent=n;
+ $("dueTxt").textContent=n===1?"card due today":"cards due today";
+ $("mChoose").setAttribute("aria-pressed",ST.mode==="choose");$("mType").setAttribute("aria-pressed",ST.mode==="type");
+ $("taught").setAttribute("aria-pressed",ST.taught);
+ $("taughtTxt").textContent=ST.taught?"11 taught cards, all from the Loading dock, so they can't be interleaved.":"All 88 cards, mixed across rooms.";
+ $("start").disabled=n===0;
+ $("storeTxt").textContent=canStore?"Progress is saved in this browser.":"This browser won't save progress; it lasts until you close the page.";
+ renderPlan();
+}
+function renderPlan(){
+ const here=TAB==="walk"?W.i:-1;
+ $("plan").innerHTML=ROOMS.map((r,i)=>{const s=roomStats(ST,r.t);return '<button class="room r'+i+" "+s.state+(i===here?" here":"")+'" data-room="'+i+'" aria-label="'+esc(r.name+", "+TABLES[i][1]+", "+s.state+", "+s.mastered+" of "+s.n+" mastered. Walk this room")+'"><span class="row" style="gap:8px">'+badge(r.t)+"<b>"+esc(r.name)+"</b></span><span>"+esc(r.short)+"</span><span>"+s.mastered+" of "+s.n+" mastered</span>"+(i===here?'<i class="dot" aria-hidden="true"></i>':"")+"</button>"}).join("")+'<div class="corr" aria-hidden="true"><span>Route → along the top rooms</span><span>then back along the bottom ↩</span></div>';
+}
+function setTab(t){
+ TAB=t;for(const [k,id] of [["sess","t-sess"],["walk","t-walk"],["con","t-con"],["mech","t-mech"],["prog","t-prog"]]){$(id).setAttribute("aria-selected",k===t);$("p-"+k).hidden=k!==t}
+ if(t==="walk")renderWalk();if(t==="con")renderCon();if(t==="prog")renderProg();if(t==="sess")renderSess();
+ renderPlan();
+}
+function startSession(){
+ const b=buildSession(ST,todayStr(),ST.taught,20);
+ S={ids:b.cards,i:0,right:0,broken:b.broken};
+ newCard();setTab("sess");jump("p-sess");
+}
+function newCard(){
+ if(!S||S.i>=S.ids.length){CUR=null;renderSess();return}
+ const c=CARDS[S.ids[S.i]];
+ CUR={c,opts:optionsFor(c),choice:null,typed:"",conf:null,rev:false,right:null,prev:null,auto:null};
+ renderSess();
+}
+function renderSess(){
+ const el=$("sess");
+ if(!S){const n=dueCount();el.innerHTML='<div class="card"><h2>'+(n?"Ready when you are":"All caught up")+"</h2><p>"+(n?n+" cards are due. Press <b>Start session</b> for up to 20, mixed across rooms. Due cards come first.":"All caught up – next cards due "+esc(nice(nextDue()||addDays(todayStr(),1)))+".")+'</p><p class="small muted">Keys: 1–4 choose · S sure · U unsure · Space reveal · → next.</p></div>';return}
+ if(!CUR){const n=dueCount(),nd=nextDue();el.innerHTML='<div class="card"><h2>Session done</h2><p>'+S.ids.length+" cards, "+S.right+" right.</p><p>"+(n?n+" cards are still due today (wrong answers return to box 1 and come back today).":"All caught up – next cards due "+esc(nice(nd||addDays(todayStr(),1)))+".")+"</p>"+(n?'<button class="primary" id="again">Start another session</button>':"")+"</div>";if($("again"))$("again").onclick=startSession;return}
+ const c=CUR.c,r=roomOf(c.t);
+ let h='<div class="card" id="cardEl"><div class="roomtag">'+badge(c.t)+"<span>"+esc(r.name)+" · "+esc(TABLES[ROOMS.indexOf(r)][1])+" · card "+(S.i+1)+" of "+S.ids.length+"</span></div>";
+ if(S.broken&&S.i===0)h+='<p class="small muted">Only Loading dock cards are in play, so cards from the same room come back to back.</p>';
+ h+='<p class="trig">'+esc(c.trig)+"</p>";
+ if(ST.mode==="choose")h+='<div class="opts" role="group" aria-label="Choose an answer">'+CUR.opts.map((o,i)=>'<button data-opt="'+i+'" aria-pressed="'+(CUR.choice===i)+'"'+(CUR.rev?" disabled":"")+"><kbd>"+(i+1)+"</kbd><span>"+esc(o)+"</span></button>").join("")+"</div>";
+ else h+='<label class="small muted" for="ans">Type the service or setting</label><input id="ans" autocomplete="off" value="'+esc(CUR.typed)+'"'+(CUR.rev?" disabled":"")+">";
+ h+='<div class="conf row"><span class="muted small">How sure are you?</span><button data-conf="sure" aria-pressed="'+(CUR.conf==="sure")+'"'+(CUR.rev?" disabled":"")+'>Sure (S)</button><button data-conf="unsure" aria-pressed="'+(CUR.conf==="unsure")+'"'+(CUR.rev?" disabled":"")+">Unsure (U)</button></div>";
+ if(!CUR.rev)h+='<p class="err" id="err" role="alert"></p><button class="primary" id="reveal">Reveal (Space)</button>';
+ else h+=backHtml();
+ el.innerHTML=h+"</div>";
+ if(CUR.rev){const w=whyTrap(c);$("whyB").onclick=()=>{const t=$("whyT");t.hidden=!t.hidden;$("whyB").setAttribute("aria-expanded",!t.hidden)};$("next").onclick=nextCard;if($("ovr"))$("ovr").onclick=override;$("next").focus({preventScroll:true})}
+}
+function backHtml(){
+ const c=CUR.c,a=anchorFor(c),w=whyTrap(c),cs=ST.c[c.id];
+ const sureWrong=CUR.conf==="sure"&&!CUR.right;
+ let h='<div class="back" role="status">';
+ /* (b) FEEDBACK – verdict shown only after the learner has committed an answer and a confidence */
+ h+='<p class="verdict '+(CUR.right?"ok quiet":"no")+'">'+(CUR.right?(CUR.conf==="sure"?"✓ Right.":"✓ Right, and now you know you know it."):(sureWrong?"✗ Not this time, and you were sure. This is the one to remember.":"✗ Not quite."))+"</p>";
+ if(!CUR.right&&ST.mode==="choose")h+='<p class="small">You chose: <span class="trapbox">'+esc(CUR.opts[CUR.choice])+"</span></p>";
+ h+='<div class="ans">'+(a?ancSvg(a,CUR.right?"":"slidein"):'<div class="anc" aria-hidden="true">'+badge(c.t)+"</div>")+'<div><p class="pickline">'+esc(c.pick)+"</p>";
+ if(c.not)h+='<p class="trapline">Trap: <span class="trapbox'+(sureWrong?" crack":"")+'"><span class="l">'+esc(c.not)+'</span><span class="r" aria-hidden="true">'+esc(c.not)+"</span></span></p>";
+ if(a)h+='<p class="small"><b>'+esc(a.name)+".</b> "+esc(a.hook)+"</p>";
+ h+='<p class="small muted">Refs '+esc(c.refs)+" · "+(c.taught?"taught":"not yet taught")+(cs?" · box "+cs.b+", next due "+esc(nice(cs.d)):"")+"</p></div></div>";
+ if(c.kc)h+='<div class="note"><b>⚠ Key check.</b> '+esc(KC[c.kc])+"</div>";
+ if(c.up)h+='<div class="note up"><b>↻ Update.</b> '+esc(UP[c.up])+"</div>";
+ if(ST.mode==="type")h+='<p class="small">You wrote “'+esc(CUR.typed)+"”. Marked "+(CUR.right?"right":"wrong")+" by word match"+(CUR.auto!==CUR.right?" (you changed it)":"")+'. <button id="ovr">Count it as '+(CUR.right?"wrong":"right")+"</button></p>";
+ const open=!CUR.right;
+ h+='<button id="whyB" aria-expanded="'+open+'" aria-controls="whyT">'+(c.not?"Why not the trap?":"Why not the others?")+'</button><div class="why" id="whyT"'+(open?"":" hidden")+">"+esc(w.text)+(w.label?"<small>From the guide: "+esc(w.label)+"</small>":"")+"</div>";
+ h+='<div class="row" style="margin-top:12px"><button class="primary" id="next">Next card (→)</button></div></div>';
+ return h;
+}
+function doReveal(){
+ if(!CUR||CUR.rev)return;
+ const err=$("err");
+ if(ST.mode==="choose"&&CUR.choice===null){err.textContent="Choose an answer first.";return}
+ if(ST.mode==="type"&&!CUR.typed.trim()){err.textContent="Type your answer first.";return}
+ if(!CUR.conf){err.textContent="Pick Sure or Unsure first.";return}
+ const c=CUR.c;
+ CUR.right=ST.mode==="choose"?CUR.opts[CUR.choice]===c.pick:typedRight(CUR.typed,c.pick,c.not);
+ CUR.auto=CUR.right;CUR.prev=ST.c[c.id]?Object.assign({},ST.c[c.id]):null;CUR.rev=true;
+ review(ST,c.id,CUR.right,todayStr());if(CUR.right)S.right++;
+ save();renderTop();renderSess();
+}
+function override(){
+ const c=CUR.c,t=todayStr();
+ if(CUR.prev)ST.c[c.id]=CUR.prev;else delete ST.c[c.id];
+ ST.days[t]=Math.max(0,(ST.days[t]||1)-1);
+ if(CUR.right)S.right--;CUR.right=!CUR.right;if(CUR.right)S.right++;
+ CUR.prev=ST.c[c.id]?Object.assign({},ST.c[c.id]):null;
+ review(ST,c.id,CUR.right,t);save();renderTop();renderSess();
+}
+function nextCard(){if(!CUR||!CUR.rev)return;S.i++;newCard()}
+$("sess").addEventListener("click",e=>{
+ if(!CUR||CUR.rev)return;
+ const o=e.target.closest("[data-opt]"),cf=e.target.closest("[data-conf]");
+ if(o){CUR.choice=+o.dataset.opt;renderSess()}
+ if(cf){CUR.conf=cf.dataset.conf;renderSess();if(ST.mode==="type")$("reveal").focus()}
+ if(e.target.id==="reveal")doReveal();
+});
+$("sess").addEventListener("input",e=>{if(e.target.id==="ans"&&CUR){CUR.typed=e.target.value;const er=$("err");if(er)er.textContent=""}});
+$("sess").addEventListener("keydown",e=>{if(e.target.id==="ans"&&e.key==="Enter"){e.preventDefault();const b=document.querySelector('[data-conf="sure"]');if(b)b.focus()}});
+document.addEventListener("keydown",e=>{
+ if(TAB!=="sess"||!CUR||e.ctrlKey||e.metaKey||e.altKey)return;
+ const tag=(e.target.tagName||"").toLowerCase();if(tag==="input"||tag==="textarea"||tag==="select")return;
+ const k=e.key.toLowerCase();
+ if(!CUR.rev){
+  if(ST.mode==="choose"&&/^[1-4]$/.test(k)&&CUR.opts[+k-1]){CUR.choice=+k-1;renderSess()}
+  else if(k==="s"||k==="u"){CUR.conf=k==="s"?"sure":"unsure";renderSess()}
+  else if(k===" "){e.preventDefault();doReveal()}
+ }else if(k==="arrowright"){e.preventDefault();nextCard()}
+});
+function renderWalk(){
+ const r=ROOMS[W.i],t=r.t,anc=ANCHORS.filter(a=>a.t===t),top=CARDS.filter(c=>c.t===t).slice(0,3);
+ let h='<div class="card" style="max-width:none"><div class="roomtag">'+badge(t)+"<span>Stop "+(W.i+1)+" of 8 on the route · "+esc(TABLES[W.i][1])+'</span></div><h2>'+esc(r.name)+"</h2>";
+ h+='<p class="muted">Objects in this room:</p><div class="anchors">'+anc.map(a=>'<div class="anchor">'+ancSvg(a)+"<p><b>"+esc(a.name)+"</b><br>"+esc(a.hook)+"</p></div>").join("")+"</div>";
+ h+='<h3>Free recall</h3><p class="small muted">Before looking, write the three triggers this room answers.</p>';
+ if(!W.shown)h+='<textarea id="recall" aria-label="Your recalled triggers"></textarea><p class="err" id="werr" role="alert"></p><div class="row"><button class="primary" id="wshow">Show the top 3</button><button id="wskip">I can\'t recall any</button></div>';
+ else h+='<ol>'+top.map(c=>"<li><b>"+esc(c.trig)+"</b> → "+esc(c.pick)+"</li>").join("")+"</ol>"+(W.txt?'<p class="small muted">You wrote: '+esc(W.txt)+"</p>":"");
+ h+='<div class="row" style="margin-top:14px"><button id="wprev"'+(W.i===0?" disabled":"")+'>← Previous room</button><button id="wnext">'+(W.i===7?"Back to the Loading dock":"Next room →")+"</button></div></div>";
+ $("walk").innerHTML=h;
+ if($("wshow")){$("wshow").onclick=()=>{const v=$("recall").value.trim();if(!v){$("werr").textContent="Write at least one trigger first, or choose “I can't recall any”.";return}W.txt=v;W.shown=true;renderWalk()};$("recall").oninput=()=>{$("werr").textContent=""};$("wskip").onclick=()=>{W.txt="";W.shown=true;renderWalk()}}
+ $("wprev").onclick=()=>{W.i=Math.max(0,W.i-1);W.shown=false;renderWalk();renderPlan()};
+ $("wnext").onclick=()=>{W.i=(W.i+1)%8;W.shown=false;renderWalk();renderPlan()};
+}
+function diffHtml(text,other){
+ const ow=new Set(other.toLowerCase().match(/[a-z0-9+]+/g)||[]);
+ return text.split(/(\s+)/).map(w=>{const k=(w.toLowerCase().match(/[a-z0-9+]+/g)||[]);return k.length&&k.some(x=>!ow.has(x))?'<mark class="dw">'+esc(w)+"</mark>":esc(w)}).join("");
+}
+function renderCon(){
+ const p=P[CN.p],h2=splitTell(p[2]),pr=pairPrompts(p),side=CN.m?1:0;
+ let h='<div class="card" style="max-width:900px"><div class="row"><button id="cprev" aria-label="Previous pair">←</button><select id="csel" aria-label="Choose a pair">'+P.map((x,i)=>'<option value="'+i+'"'+(i===CN.p?" selected":"")+">"+esc(x[0]+" vs "+x[1])+"</option>").join("")+'</select><button id="cnext" aria-label="Next pair">→</button></div>';
+ h+='<div class="sides"><div class="side'+(side===0?" on":"")+'">'+esc(p[0])+'</div><div class="vs muted">vs</div><div class="side'+(side===1?" on":"")+'">'+esc(p[1])+"</div></div>";
+ const shown=h2?h2[side]:p[2],other=h2?h2[1-side]:p[2];
+ h+='<p class="tell" aria-live="polite">'+(CN.anim?diffHtml(shown,other):diffHtml(shown,other).replace(/ class="dw"/g,""))+'</p><button id="morph">Morph to “'+esc(side?p[0]:p[1])+'” ⇄</button><p class="small muted">Highlighted words are the ones that change between the two sides. Refs '+esc(p[3])+"</p>";
+ h+='<h3 style="margin-top:18px">Which one?</h3>';
+ if(CN.q<pr.length){const q=pr[CN.q];h+='<p class="small muted">Prompt '+(CN.q+1)+" of "+pr.length+" · from "+esc(q.src)+'</p><p style="font-size:18px;font-weight:600">'+esc(q.cue)+'</p><div class="row"><button data-pa="0">'+esc(p[0])+'</button><button data-pa="1">'+esc(p[1])+"</button></div>";
+  if(CN.last){h+='<p class="fb '+(CN.last.ok?"verdict ok":"verdict no")+'">'+(CN.last.ok?"✓ Right: ":"✗ It's ")+esc([p[0],p[1]][CN.last.ans])+'.</p><button id="cq">Next prompt</button>'}}
+ else h+='<p>Pair done: '+CN.done.filter(Boolean).length+" of "+pr.length+' right.</p><button class="primary" id="cnext2">Next pair →</button>';
+ $("con").innerHTML=h+"</div>";
+ const go=i=>{CN={p:(i+P.length)%P.length,m:false,q:0,done:[],anim:false};renderCon()};
+ $("cprev").onclick=()=>go(CN.p-1);$("cnext").onclick=()=>go(CN.p+1);$("csel").onchange=e=>go(+e.target.value);
+ if($("cnext2"))$("cnext2").onclick=()=>go(CN.p+1);
+ $("morph").onclick=()=>{CN.m=!CN.m;CN.anim=true;renderCon()};
+ for(const b of document.querySelectorAll("[data-pa]"))b.onclick=()=>{if(CN.last)return;const q=pr[CN.q],ok=+b.dataset.pa===q.ans;CN.done[CN.q]=ok;CN.last={ok,ans:q.ans};renderCon()};
+ if($("cq"))$("cq").onclick=()=>{CN.q++;CN.last=null;renderCon()};
+}
+function renderMechs(){
+ $("mechs").innerHTML=MECH.map(m=>'<article class="mech panel" id="'+m.id+'"><h3>'+esc(m.title)+'</h3><svg viewBox="0 0 640 232" role="img" aria-label="'+esc(m.title+": "+m.steps.join(" "))+'">'+m.svg+'</svg><div class="row" style="margin-top:8px"><button class="primary" data-play="'+m.id+'">Play</button><button data-pause="'+m.id+'" disabled>Pause</button></div><ol>'+m.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+'</ol><div class="check"><p><b>Check:</b> '+esc(m.check.q)+'</p><div class="opts">'+m.check.o.map((o,i)=>'<button data-mc="'+m.id+'" data-i="'+i+'">'+esc(o)+"</button>").join("")+'</div><p class="fb" id="fb-'+m.id+'" role="status"></p></div></article>').join("");
+}
+$("mechs").addEventListener("click",e=>{
+ const pl=e.target.closest("[data-play]"),pa=e.target.closest("[data-pause]"),mc=e.target.closest("[data-mc]");
+ if(pl){const el=$(pl.dataset.play);el.classList.remove("play","paused");void el.getBoundingClientRect();el.classList.add("play");pl.textContent="Replay";const p=el.querySelector("[data-pause]");p.disabled=false;p.textContent="Pause"}
+ if(pa){const el=$(pa.dataset.pause);const now=el.classList.toggle("paused");pa.textContent=now?"Resume":"Pause"}
+ if(mc){const m=MECH.find(x=>x.id===mc.dataset.mc),i=+mc.dataset.i,ok=i===m.check.a;const fb=$("fb-"+m.id);fb.className="fb verdict "+(ok?"ok":"no");fb.textContent=(ok?"✓ Right. ":"✗ Not this one. Answer: "+m.check.o[m.check.a]+". ")+m.check.why}
+});
+function renderProg(){
+ const t=todayStr();
+ let h='<div class="cols"><div><h2>Mastery by room</h2><div class="bars">'+ROOMS.map(r=>{const s=roomStats(ST,r.t);return '<div class="bar"><span class="row" style="gap:8px">'+badge(r.t)+esc(r.name)+'</span><div class="track"><div class="fill" style="width:'+s.pct+'%"></div></div><span class="small">'+s.pct+"% · "+s.mastered+"/"+s.n+" mastered</span></div>"}).join("")+"</div>";
+ const boxes=[0,0,0,0,0,0];for(const c of CARDS){const x=ST.c[c.id];boxes[x?x.b:0]++}
+ h+='<h2>Leitner boxes</h2><div class="bars">'+boxes.map((n,i)=>'<div class="bar"><span>'+(i===0?"New":"Box "+i+" · every "+(INT[i-1]===0?"day (same day)":INT[i-1]===1?"1 day":INT[i-1]+" days"))+'</span><div class="track"><div class="fill" style="width:'+Math.round(100*n/CARDS.length)+'%"></div></div><span class="small">'+n+" cards</span></div>").join("")+"</div></div>";
+ h+='<div><h2>Last 14 days</h2><div class="cal">';
+ for(let i=13;i>=0;i--){const d=addDays(t,-i),n=ST.days[d]||0;h+='<div class="day'+(n>=20?" l2":n>0?" l1":"")+(i===0?" today":"")+'"><span>'+esc(new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric"}))+"</span><b>"+n+"</b></div>"}
+ const streak=(()=>{let s=0,i=ST.days[t]?0:1;while(ST.days[addDays(t,-i)]){s++;i++}return s})();
+ h+='</div><p class="small muted">Current streak: '+streak+" day"+(streak===1?"":"s")+'. Cells show cards reviewed.</p><h2>Numbers to recall</h2><p class="small muted">Say the number, then tap to check.</p><div class="nums">'+N.map((n,i)=>'<button data-num="'+i+'" aria-pressed="false"><span class="small">'+esc(n[1])+'</span><b hidden>'+esc(n[0])+'</b><span class="small muted">'+esc(n[2])+"</span></button>").join("")+'</div><h2>Reset</h2><button id="reset">Reset all progress</button></div></div>';
+ $("prog").innerHTML=h;
+ for(const b of document.querySelectorAll("[data-num]"))b.onclick=()=>{const v=b.querySelector("b");v.hidden=!v.hidden;b.setAttribute("aria-pressed",!v.hidden)};
+ let armed=null;$("reset").onclick=e=>{const b=e.currentTarget;if(!armed){b.textContent="Tap again to erase all progress";armed=setTimeout(()=>{armed=null;b.textContent="Reset all progress"},4000);return}clearTimeout(armed);ST={v:1,c:{},days:{},mode:ST.mode,taught:ST.taught};save();S=null;CUR=null;renderTop();renderProg()};
+}
+$("plan").addEventListener("click",e=>{const b=e.target.closest("[data-room]");if(!b)return;W={i:+b.dataset.room,shown:false};setTab("walk");jump("p-walk")});
+for(const [k,id] of [["sess","t-sess"],["walk","t-walk"],["con","t-con"],["mech","t-mech"],["prog","t-prog"]])$(id).addEventListener("click",()=>setTab(k));
+$("start").onclick=startSession;
+$("mChoose").onclick=()=>{ST.mode="choose";save();renderTop();if(CUR&&!CUR.rev)renderSess()};
+$("mType").onclick=()=>{ST.mode="type";save();renderTop();if(CUR&&!CUR.rev)renderSess()};
+$("taught").onclick=()=>{ST.taught=!ST.taught;save();renderTop();if(!S)renderSess()};
+renderMechs();renderTop();renderSess();
+}
+
+});</script>
+</body>
+</html>

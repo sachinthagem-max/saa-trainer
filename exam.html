@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAA-C03 exam mode</title>
+<meta name="claude:search" content="Timed mock exams and practice for the AWS Solutions Architect Associate (SAA-C03) exam: 65 domain-weighted questions in 130 minutes with flag for review, a pacing guide and an estimated scaled score against the 720 pass mark. Also a mistake deck that brings missed questions back until answered right three times, quick domain practice, and readiness by exam domain.">
+<meta name="saa-page" content="exam" data-keys="saa-exam-v1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="site.js"></script>
+<style>
+/* VOICE: the exam room: quiet, exact, a clock you can trust.
+   IDEA: a test centre answer screen: question on the left, clock and review grid on the right, results like a marked script.
+   PICTURE: the live question with its countdown and 65-box review grid; before that, the readiness gate.
+   COLOUR and TYPE: white paper, ink, indigo #3a1fd1, highlighter for flags, red pen for misses, green for right; Space Grotesk + Inter.
+   LAYOUT: band; lobby (gate, modes, history); exam view with sticky clock bar; results with domain bars and a review list. */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#10121c);--ink:light-dark(#0d0f1a,#e9eaf2);--muted:light-dark(#5a5e72,#a3a7bb);--line:light-dark(#e1e2ea,#2b2e3e);--soft:light-dark(#f5f5fa,#171a27);--indigo:#3a1fd1;--indigo-ink:light-dark(#3a1fd1,#b3a8ff);--indigo-bg:light-dark(#ebe7ff,#251d5c);--hl:#ffe14d;--red:light-dark(#e0261b,#ff6e64);--red-bg:light-dark(#fdeceb,#3a1614);--ok:light-dark(#11743a,#5cd18a);--ok-bg:light-dark(#e8f6ee,#123222);--amber:light-dark(#9a5a00,#ffbe55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--indigo-ink);outline-offset:2px}
+pre,code{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+code{background:var(--soft);border-radius:4px;padding:0 3px}
+pre code{background:none;padding:0}
+.band{background:var(--indigo);color:#fff;padding:24px max(4vw,16px) 22px}
+.band h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05}
+.band p{margin:6px 0 0;opacity:.92;max-width:74ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.muted{color:var(--muted)}.small{font-size:14px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:18px}
+section{padding-top:26px}
+section>h2{font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+.loading{padding:40px 0;font-size:16px;color:var(--muted)}
+.loading .pb{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;max-width:420px;margin-top:10px}.loading .pb i{display:block;height:100%;background:var(--indigo-ink);width:0}
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;padding-top:22px}
+.modes{display:grid;gap:12px}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.mode h3{font-size:19px}.mode p{margin:0;font-size:14px;color:var(--muted)}
+.mode .btn{grid-row:span 2}
+.mode .opts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.gate .big{font-size:48px;line-height:1}
+.gate .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.gate .st{border:1.5px dashed var(--line);border-radius:10px;padding:10px;font-size:14px}
+.gate .st.ok{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.gate .st.no{border-style:solid;border-color:var(--red);background:var(--red-bg)}
+.gate .st b{display:block;font:700 20px "Space Grotesk",sans-serif}
+.dom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:10px 0}
+.dom .bar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--soft);position:relative;overflow:hidden}
+.dom .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--indigo-ink)}
+.dom .bar i.lo{background:var(--red)}
+.dom .bar b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:80%}
+.dom span{font-size:14px}.dom small{font-size:13px;color:var(--muted);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.pass{color:var(--ok);font-weight:600}td.fail{color:var(--red);font-weight:600}
+/* exam */
+.clock{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.clock .in{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.clock .time{font:700 24px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;min-width:96px}
+.clock .time.low{color:var(--red)}
+.clock .pace{font-size:14px;color:var(--muted)}
+.clock .pace.behind{color:var(--red)}
+.clock .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding-top:18px}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px;font-size:14px;color:var(--muted)}
+.tag{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px}
+.stem{font-size:17px;line-height:1.6}
+.stem p{margin:0 0 10px}
+.pick{font-size:14px;font-weight:600;color:var(--indigo-ink);margin:6px 0 10px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opt{width:100%;text-align:left;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px 12px 48px;cursor:pointer;position:relative;line-height:1.45}
+.opt::before{content:"";position:absolute;left:14px;top:14px;width:20px;height:20px;border:2px solid var(--muted);border-radius:50%}
+.opt.multi::before{border-radius:5px}
+.opt[aria-checked=true]{border-color:var(--indigo);background:var(--indigo-bg)}
+.opt[aria-checked=true]::before{border-color:var(--indigo);background:var(--indigo);box-shadow:inset 0 0 0 3px var(--paper)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt .k{position:absolute;right:12px;top:12px;font-size:12px;color:var(--muted)}
+.opt:disabled{cursor:default}
+.qnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.slow{margin-top:10px;font-size:14px;color:var(--amber)}
+.side .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.side .g{min-height:38px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);font:600 13px Inter,sans-serif;cursor:pointer;position:relative}
+.side .g.ans{background:var(--soft);border-color:var(--muted)}
+.side .g.cur{border-color:var(--indigo);box-shadow:0 0 0 2px var(--indigo-bg)}
+.side .g.flag::after{content:"";position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:2px;background:var(--hl);outline:1px solid var(--amber)}
+.side .leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:8px 0 14px}
+.side h3{font-size:16px;margin:0 0 8px}
+.feedback{margin-top:14px;border-radius:12px;padding:14px 16px;border:1.5px solid var(--line)}
+.feedback.ok{border-color:var(--ok);background:var(--ok-bg)}.feedback.no{border-color:var(--red);background:var(--red-bg)}
+.feedback h3{font-size:18px;margin-bottom:6px}
+.expl{font-size:15px;line-height:1.6;margin-top:10px}
+.expl p{margin:0 0 8px}.expl a{color:var(--indigo-ink);overflow-wrap:anywhere}
+.expl .h{font-weight:700;margin-top:10px}
+details.ex{margin-top:10px}details.ex summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+/* results */
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.score div{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.score b{display:block;font:700 30px "Space Grotesk",sans-serif;line-height:1.1}
+.score span{font-size:13px;color:var(--muted)}
+.score .pass b{color:var(--ok)}.score .fail b{color:var(--red)}
+.rv{border-bottom:1px solid var(--line);padding:12px 0}
+.rv summary{cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start;min-height:44px}
+.rv .mk{font-weight:700}.rv .mk.r{color:var(--ok)}.rv .mk.w{color:var(--red)}
+.rv .sum{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rv .body{padding:10px 0 0 50px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.dlg{position:fixed;inset:0;background:#0d0f1a99;display:grid;place-items:center;z-index:80;padding:16px}
+.dlg .box{background:var(--paper);border-radius:14px;padding:20px;max-width:460px;width:100%;border:2px solid var(--ink)}
+.dlg h3{font-size:20px;margin-bottom:8px}.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:18px max(4vw,16px) 34px;font-size:13px;color:var(--muted)}
+footer p{max-width:1240px;margin:4px auto}
+@media(max-width:900px){.lobby,.exam{grid-template-columns:minmax(0,1fr)}.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.mode{grid-template-columns:minmax(0,1fr)}.mode .btn{grid-row:auto}.clock .time{font-size:20px;min-width:80px}.rv .body{padding-left:0}.gate .steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band" id="band"><div class="wrap" style="padding:0">
+<h1>Exam mode</h1>
+<p>Timed mocks built like the real thing, quick practice with instant feedback, and a mistake deck that keeps bringing back what you miss.</p>
+</div></header>
+<main id="app" class="wrap"><div class="loading" id="loading">Loading questions…<div class="pb"><i id="lbar"></i></div></div></main>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h3 id="dlgT"></h3><p id="dlgP" class="muted"></p><div class="row" id="dlgR"></div></div></div>
+<footer>
+ <p>Questions come from your six uploaded practice tests (388 of 390; two IAM-policy questions whose options are code blocks are left out). Option order is shuffled each time, as on the real exam.</p>
+ <p>Scaled score is an estimate: 100 + 900 × your share right, against the 720 pass mark. AWS scales scores per exam form, so treat it as a guide, not a promise.</p>
+</footer>
+<script>SAA.boot(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="saa-exam-v1",AKEY="saa-exam-active";
+const DN={SEC:"Secure",RES:"Resilient",HP:"High-performing",COST:"Cost-optimized"};
+const W={SEC:30,RES:26,HP:24,COST:20};
+const QUOTA={SEC:20,RES:17,HP:15,COST:13};
+const EXAM_N=65,EXAM_MIN=130,PASS=720,GATE=80,GRAD=3;
+let Q=[],QI={},ST=null,A=null,VIEW="lobby",RES=null,tick=null,qStart=0;
+const today=()=>SAA.dayKey();
+function blank(){return{v:1,cards:{},missed:{},attempts:{},days:{}}}
+function load(){const s=SAA.parse(localStorage.getItem(KEY));const b=blank();if(s&&typeof s==="object"){for(const k of Object.keys(b))if(s[k]&&typeof s[k]==="object")b[k]=s[k]}return b}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function saveA(){try{if(A)localStorage.setItem(AKEY,JSON.stringify(A));else localStorage.removeItem(AKEY)}catch(e){}}
+function loadA(){const a=SAA.parse(localStorage.getItem(AKEY));return a&&a.qs&&a.qs.length?a:null}
+ST=load();
+/* ---------- text rendering ---------- */
+function inline(t){let s=esc(t);s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,"$1");s=s.replace(/`([^`]+)`/g,"<code>$1</code>");return s}
+function rich(text,links){
+ const parts=String(text).split("```");let h="";
+ parts.forEach((p,i)=>{
+  if(i%2){h+="<pre><code>"+esc(p.replace(/^\w*\n/,"").replace(/^\n+|\n+$/g,""))+"</code></pre>";return}
+  p.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+   let s=inline(line);
+   if(links)s=s.replace(/(https:\/\/[^\s<]+[^\s<.,)])/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+   const head=/^(Correct options?|Incorrect options?|References?|Reference):?$/i.test(line);
+   h+=head?`<p class="h">${s}</p>`:`<p>${s}</p>`;
+  });
+ });
+ return h;
+}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor((r||Math.random)()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
+function fmtDate(ms){return new Date(ms).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+" "+new Date(ms).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}
+/* ---------- recording ---------- */
+function record(qid,ok,blank){
+ const q=QI[qid];const c=ST.cards[qid]||{n:0,r:0};
+ ST.cards[qid]={n:c.n+1,r:c.r+(ok?1:0),ok:ok?1:0,d:q.d,last:today()};
+ const t=today();if(!blank)ST.days[t]=(ST.days[t]||0)+1;
+ const m=ST.missed[qid];
+ if(!ok)ST.missed[qid]={s:0,m:(m?m.m:0)+1,t:Date.now(),g:0};
+ else if(m&&!m.g){const s=(m.s||0)+1;ST.missed[qid]=Object.assign({},m,{s,t:Date.now(),g:s>=GRAD?Date.now():0})}
+}
+const isRight=(q,sel)=>sel.length===q.a.length&&q.a.every(i=>sel.includes(i));
+const openMissed=()=>Object.keys(ST.missed).filter(id=>QI[id]&&!ST.missed[id].g);
+function readiness(){
+ const by={};for(const d in W)by[d]={n:0,ok:0,total:Q.filter(q=>q.d===d).length};
+ for(const id in ST.cards){const c=ST.cards[id],q=QI[id];if(!q)continue;by[q.d].n++;if(c.ok)by[q.d].ok++}
+ let score=0,enough=true;for(const d in W){const b=by[d];b.acc=b.n?100*b.ok/b.n:0;if(b.n<10)enough=false;score+=W[d]*b.acc/100}
+ return{by,score,enough};
+}
+function mocks(){return Object.values(ST.attempts).filter(a=>a&&a.mode==="mock").sort((a,b)=>a.ts-b.ts)}
+/* ---------- builders ---------- */
+function pickFor(d,n,exclude){
+ const pool=Q.filter(q=>q.d===d&&!exclude.has(q.id));
+ const unseen=shuffle(pool.filter(q=>!ST.cards[q.id]));
+ const seen=shuffle(pool.filter(q=>ST.cards[q.id])).sort((a,b)=>(ST.cards[a.id].last<ST.cards[b.id].last?-1:ST.cards[a.id].last>ST.cards[b.id].last?1:0));
+ return unseen.concat(seen).slice(0,n);
+}
+function newSession(mode,opt){
+ let qs=[];
+ if(mode==="mock"){const ex=new Set();for(const d in QUOTA){qs=qs.concat(pickFor(d,QUOTA[d],ex))}qs=shuffle(qs)}
+ else if(mode==="quick"){const doms=opt&&opt.d?[opt.d]:Object.keys(W);const miss=shuffle(openMissed().filter(id=>doms.includes(QI[id].d))).slice(0,3).map(id=>QI[id]);const ex=new Set(miss.map(q=>q.id));let pool=[];doms.forEach(d=>{pool=pool.concat(pickFor(d,10,ex))});qs=shuffle(miss.concat(shuffle(pool).slice(0,10-miss.length)))}
+ else if(mode==="missed"){qs=shuffle(openMissed().map(id=>QI[id])).slice(0,20)}
+ if(!qs.length)return;
+ const fresh=qs.filter(q=>!ST.cards[q.id]).length;
+ A={id:Date.now().toString(36),mode,ts:Date.now(),qs:qs.map(q=>({id:q.id,ord:shuffle(q.o.map((_,i)=>i)),sel:[],flag:false,sec:0,done:false})),i:0,
+  endsAt:mode==="mock"?Date.now()+EXAM_MIN*60000:0,paused:0,fresh};
+ saveA();VIEW="run";qStart=Date.now();render();window.scrollTo(0,0);
+}
+/* ---------- timing ---------- */
+function remaining(){if(!A||A.mode!=="mock")return 0;return((A.paused||A.endsAt)-(A.paused?0:Date.now()))/1000}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{if(!A||VIEW!=="run")return;bankTime();if(A.mode==="mock"&&!A.paused&&remaining()<=0){finish(true);return}paintClock()},1000)}
+function bankTime(){if(!A||A.paused)return;const now=Date.now();const cur=A.qs[A.i];if(cur&&!cur.done)cur.sec+=(now-qStart)/1000;qStart=now;saveA()}
+function paintClock(){
+ if(!A)return;const t=$("time");if(!t)return;
+ if(A.mode==="mock"){const r=remaining();t.textContent=fmtT(r);t.classList.toggle("low",r<600);
+  const answered=A.qs.filter(x=>x.sel.length).length,used=EXAM_MIN*60-r,expect=used/120;const diff=Math.round((answered-expect)*2);
+  const p=$("pace");p.textContent=answered?(diff>=0?"On pace: "+answered+" answered, about "+diff+" min ahead of 2 min/question":"Behind pace by about "+(-diff)+" min: flag hard ones and move on"):"Pace: about 2 minutes per question";p.classList.toggle("behind",diff<0&&answered>0)}
+ const cur=A.qs[A.i],sl=$("slow");if(sl&&cur){const over=A.mode==="mock"&&!cur.done&&cur.sec>150;sl.hidden=!over;if(over)sl.textContent="You've spent "+fmtT(cur.sec)+" here. Pick your best guess, flag it, and move on."}
+}
+/* ---------- views ---------- */
+function render(){
+ clearInterval(tick);
+ $("band").hidden=VIEW==="run";
+ if(VIEW==="run"){renderRun();startTick()}
+ else if(VIEW==="result")renderResult();
+ else renderLobby();
+}
+function domBars(by,cls){return Object.keys(W).map(d=>{const b=by[d];const v=b.pct!=null?b.pct:b.acc;return `<div class="dom"><span>${DN[d]} <small>· ${W[d]}% of exam</small></span><small>${b.n?Math.round(v)+"%":"–"} <span class="muted">(${b.label||b.ok+" / "+b.n+" right"})</span></small><div class="bar" role="img" aria-label="${DN[d]} ${Math.round(v)}%"><i class="${v<70?"lo":""}" style="width:${Math.min(100,v).toFixed(1)}%"></i><b title="80% target"></b></div></div>`}).join("")}
+function renderLobby(){
+ const R=readiness(),M=mocks(),last2=M.slice(-2),gateOk=last2.length===2&&last2.every(a=>a.pct>=GATE);
+ const om=openMissed().length,seen=Object.keys(ST.cards).filter(id=>QI[id]).length,act=loadA();
+ const fresh=Q.length-seen;
+ let h=`<div class="lobby"><div class="modes">`;
+ if(act)h+=`<div class="card mode" style="border-color:var(--indigo)"><div><h3>Resume your ${act.mode==="mock"?"mock exam":act.mode==="missed"?"mistake deck":"practice"}</h3><p>${act.qs.filter(x=>x.sel.length).length} of ${act.qs.length} answered${act.mode==="mock"?" · "+fmtT(Math.max(0,((act.paused||act.endsAt)-(act.paused?0:Date.now()))/1000))+" left"+(act.paused?" (paused)":""):""}</p></div><button class="btn pri" id="resume">Resume</button><div class="opts"><button class="chip" id="abandon">Discard it</button></div></div>`;
+ h+=`<div class="card mode"><div><h3>Full mock exam</h3><p>65 questions · 130 minutes · weighted like SAA-C03 (Secure 20, Resilient 17, High-performing 15, Cost 13). Unseen questions first: ${fresh} of ${Q.length} still fresh.</p></div><button class="btn pri" id="mock" ${act?"disabled":""}>Start mock</button></div>`;
+ h+=`<div class="card mode"><div><h3>Mistake deck</h3><p>${om?om+" question"+(om===1?"":"s")+" to clear. Each leaves the deck after "+GRAD+" right answers in a row; a miss resets it.":"Empty. Every question you miss in any mode lands here."}</p></div><button class="btn ${om?"pri":""}" id="missed" ${om&&!act?"":"disabled"}>Practise misses</button></div>`;
+ h+=`<div class="card mode"><div><h3>Quick 10</h3><p>Ten questions with instant feedback and explanations. Pick a domain or mix all four. Up to 3 open mistakes are mixed in.</p></div><button class="btn" id="quick" ${act?"disabled":""}>Start</button><div class="opts" id="qd"><button class="chip" data-d="" aria-pressed="true">All domains</button>${Object.keys(W).map(d=>`<button class="chip" data-d="${d}" aria-pressed="false">${DN[d]}</button>`).join("")}</div></div>`;
+ h+=`</div><div class="card gate"><h2 style="font-size:19px">Readiness</h2>
+  <div class="big">${seen?Math.round(R.score)+"%":"–"}</div><p class="muted small" style="margin:4px 0 0">${!seen?"Answer at least 10 questions in each domain to get a weighted score.":R.enough?"Weighted by the exam's domain split. Aim for 80%.":"Provisional: some domains have fewer than 10 answers yet."}</p>
+  ${domBars(R.by)}
+  <h3 style="font-size:16px;margin-top:14px">Booking gate: two mocks in a row at ${GATE}%+</h3>
+  <div class="steps">${[0,1].map(i=>{const a=last2[last2.length-2+i];return a?`<div class="st ${a.pct>=GATE?"ok":"no"}"><b>${a.pct}%</b>${fmtDate(a.ts)} · ${a.fresh}/${a.n} fresh</div>`:`<div class="st"><b>–</b>${i?"Latest mock":"Previous mock"}</div>`}).join("")}</div>
+  <p class="small" style="margin:0;font-weight:600;color:${gateOk?"var(--ok)":"var(--muted)"}">${gateOk?"Gate passed. You're ready to book the exam.":M.length?"Not yet: both of your last two mocks need "+GATE+"% or more.":"Take a mock to start the gate."}</p>
+ </div></div>`;
+ h+=`<section><h2>Mock history</h2>${M.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th style="text-align:right">Score</th><th style="text-align:right">Scaled (est.)</th><th>Result</th><th style="text-align:right">Time used</th>${Object.keys(W).map(d=>`<th style="text-align:right">${DN[d]}</th>`).join("")}<th></th></tr></thead><tbody>${M.slice().reverse().map(a=>`<tr><td>${fmtDate(a.ts)}</td><td style="text-align:right">${a.correct}/${a.n} · ${a.pct}%</td><td style="text-align:right">${a.scaled}</td><td class="${a.scaled>=PASS?"pass":"fail"}">${a.scaled>=PASS?"Pass":"Below 720"}</td><td style="text-align:right">${fmtT(a.secs)}</td>${Object.keys(W).map(d=>`<td style="text-align:right">${a.dom&&a.dom[d]?a.dom[d][0]+"/"+a.dom[d][1]:"–"}</td>`).join("")}<td><button class="chip" data-review="${esc(a.id)}">Review</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">No mocks yet. Your first one sets the baseline.</p>`}</section>`;
+ $("app").innerHTML=h;
+}
+function renderRun(){
+ const cur=A.qs[A.i],q=QI[cur.id],multi=q.a.length>1,mock=A.mode==="mock";
+ const answered=A.qs.filter(x=>x.sel.length).length,flags=A.qs.filter(x=>x.flag).length;
+ let h=`<div class="clock"><div class="in">${mock?`<span class="time" id="time" aria-live="off">${fmtT(remaining())}</span><span class="pace" id="pace"></span>`:`<span class="time">${A.mode==="missed"?"Mistake deck":"Quick 10"}</span><span class="pace">${answered} of ${A.qs.length} done</span>`}
+  <div class="sp">${mock?`<button class="btn" id="pause">${A.paused?"Resume clock":"Pause"}</button>`:""}<button class="btn ${mock?"pri":""}" id="finish">${mock?"Submit exam":"End practice"}</button></div></div></div>`;
+ h+=`<div class="exam"><div>`;
+ h+=`<div class="qhead"><span>Question ${A.i+1} of ${A.qs.length}</span><span class="tag">${DN[q.d]}</span>${ST.missed[q.id]&&!ST.missed[q.id].g?`<span class="tag" style="border-color:var(--red);color:var(--red)">In mistake deck · ${ST.missed[q.id].s||0}/${GRAD}</span>`:""}</div>`;
+ h+=`<div class="stem">${rich(q.s)}</div>`;
+ h+=`<p class="pick">${multi?"Choose "+q.a.length+".":"Choose one."}</p><ul class="opts" role="${multi?"group":"radiogroup"}" aria-label="Options">`;
+ cur.ord.forEach((oi,k)=>{const on=cur.sel.includes(oi);let cls=multi?"multi":"";if(cur.done){if(q.a.includes(oi))cls+=" right";else if(on)cls+=" wrong"}
+  h+=`<li><button class="opt ${cls}" role="${multi?"checkbox":"radio"}" aria-checked="${on}" data-oi="${oi}" ${cur.done?"disabled":""}>${inline(q.o[oi])}<span class="k">${k+1}</span></button></li>`});
+ h+=`</ul>`;
+ if(!mock&&cur.done){const ok=isRight(q,cur.sel),m=ST.missed[q.id];h+=`<div class="feedback ${ok?"ok":"no"}"><h3>${ok?"Right":"Not quite"}</h3><p class="small" style="margin:0">${ok?(m&&!m.g?"Mistake deck: "+(m.s||0)+" of "+GRAD+" in a row.":m&&m.g?"Cleared from the mistake deck.":""):"Added to your mistake deck. Get it right "+GRAD+" times in a row to clear it."}</p><div class="expl">${rich(q.x,true)}</div></div>`}
+ h+=`<p class="slow" id="slow" hidden></p><div class="qnav"><button class="btn" id="prev" ${A.i?"":"disabled"}>← Previous</button>`;
+ if(mock)h+=`<button class="btn" id="flag" aria-pressed="${cur.flag}">${cur.flag?"Unflag":"Flag for review"}</button>`;
+ if(!mock&&!cur.done)h+=`<button class="btn pri" id="check" ${cur.sel.length===q.a.length?"":"disabled"}>Check answer</button>`;
+ h+=`<button class="btn ${mock||cur.done?"pri":""}" id="nextq">${A.i+1<A.qs.length?"Next →":mock?"Review and submit":"Finish"}</button></div><p class="muted small">Keys: 1–${cur.ord.length} choose${mock?" · F flag":" · Enter check"} · ← → move</p></div>`;
+ h+=`<aside class="side"><h3>${mock?"Review grid":"Progress"}</h3><div class="leg"><span>${answered} answered</span>${mock?`<span>${flags} flagged</span><span>${A.qs.length-answered} blank</span>`:""}</div><div class="grid">${A.qs.map((x,i)=>`<button class="g ${x.sel.length?"ans":""} ${x.flag?"flag":""} ${i===A.i?"cur":""}" data-go="${i}" aria-label="Question ${i+1}${x.sel.length?", answered":", blank"}${x.flag?", flagged":""}">${i+1}</button>`).join("")}</div>
+  ${mock?`<div class="row" style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><button class="chip" id="toFlag" ${flags?"":"disabled"}>Next flagged</button><button class="chip" id="toBlank" ${answered<A.qs.length?"":"disabled"}>Next blank</button></div>`:""}</aside></div>`;
+ $("app").innerHTML=h;paintClock();
+}
+function go(i){bankTime();A.i=Math.max(0,Math.min(A.qs.length-1,i));saveA();qStart=Date.now();renderRun()}
+function choose(oi){const cur=A.qs[A.i];if(cur.done||A.paused)return;const q=QI[cur.id];
+ if(q.a.length>1){cur.sel=cur.sel.includes(oi)?cur.sel.filter(x=>x!==oi):cur.sel.length<q.a.length?cur.sel.concat(oi):cur.sel}
+ else cur.sel=[oi];saveA();renderRun()}
+function check(){const cur=A.qs[A.i],q=QI[cur.id];if(cur.done||cur.sel.length!==q.a.length)return;bankTime();cur.done=true;record(q.id,isRight(q,cur.sel));save();saveA();renderRun()}
+function ask(title,body,buttons){$("dlgT").textContent=title;$("dlgP").textContent=body;$("dlgR").innerHTML=buttons.map((b,i)=>`<button class="btn ${b.pri?"pri":""}" data-i="${i}">${esc(b.t)}</button>`).join("");$("dlg").hidden=false;
+ $("dlgR").onclick=e=>{const x=e.target.closest("[data-i]");if(!x)return;$("dlg").hidden=true;const f=buttons[+x.dataset.i].f;if(f)f()};$("dlgR").querySelector("button").focus()}
+function finish(timeUp){
+ bankTime();clearInterval(tick);
+ const mock=A.mode==="mock";
+ if(mock){
+  const dom={};for(const d in W)dom[d]=[0,0];let correct=0;const ans={};
+  A.qs.forEach(x=>{const q=QI[x.id];const ok=isRight(q,x.sel);dom[q.d][1]++;if(ok){dom[q.d][0]++;correct++}ans[x.id]=x.sel;if(x.sel.length)record(q.id,ok)});
+  const pct=Math.round(100*correct/A.qs.length),scaled=Math.round(100+900*correct/A.qs.length);
+  const secs=Math.min(EXAM_MIN*60,A.qs.reduce((s,x)=>s+x.sec,0));
+  const att={id:A.id,mode:"mock",ts:A.ts,n:A.qs.length,correct,pct,scaled,dom,secs:Math.round(secs),fresh:A.fresh,qids:A.qs.map(x=>x.id),ans,flags:A.qs.filter(x=>x.flag).map(x=>x.id)};
+  ST.attempts[A.id]=att;save();RES={att,timeUp};
+ }else{RES=null}
+ A=null;saveA();
+ if(mock){VIEW="result";render();window.scrollTo(0,0)}else{VIEW="lobby";render()}
+}
+function renderResult(){
+ const a=RES.att;const pass=a.scaled>=PASS;let f=RES.filter||"all";const blanks=a.qids.filter(id=>!(a.ans&&a.ans[id]&&a.ans[id].length)).length;
+ const by={};for(const d in W){const v=a.dom[d]||[0,0];by[d]={n:v[1],ok:v[0],pct:v[1]?100*v[0]/v[1]:0,label:v[0]+" / "+v[1]+" right"}}
+ const items=a.qids.map((id,i)=>{const q=QI[id];if(!q)return null;const sel=(a.ans&&a.ans[id])||[];return{i,q,sel,ok:isRight(q,sel),flag:(a.flags||[]).includes(id)}}).filter(Boolean);
+ const shown=items.filter(x=>f==="all"||(f==="wrong"&&!x.ok)||(f==="flag"&&x.flag));
+ let h=`<section><h2>${RES.timeUp?"Time's up. ":""}Mock result · ${fmtDate(a.ts)}</h2>
+ <div class="score"><div class="${pass?"pass":"fail"}"><b>${a.scaled}</b><span>scaled score (est.) · pass is 720</span></div><div><b>${a.pct}%</b><span>${a.correct} of ${a.n} right</span></div><div><b>${fmtT(a.secs)}</b><span>time used of 2:10:00</span></div><div><b>${a.n-a.correct-blanks}</b><span>added to the mistake deck${blanks?" ("+blanks+" left blank, scored wrong)":""}</span></div></div>
+ <p class="small" style="font-weight:600;color:${pass?"var(--ok)":"var(--red)"}">${pass?(a.pct>=GATE?"Pass, and at the 80% gate. One more like this in a row and you're ready to book.":"A pass, but under the 80% gate. Clear your mistake deck and take a fresh mock."):"Below the pass mark. Work the mistake deck and your weakest domain below, then try a fresh mock."}</p>
+ ${domBars(by)}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="toLobby">Back to exam mode</button>${openMissed().length?`<button class="btn" id="missed2">Practise the mistake deck</button>`:""}</div></section>
+ <section><h2>Review</h2><div class="filters" id="rf"><button class="chip" data-f="all" aria-pressed="${f==="all"}">All ${items.length}</button><button class="chip" data-f="wrong" aria-pressed="${f==="wrong"}">Wrong ${items.filter(x=>!x.ok).length}</button><button class="chip" data-f="flag" aria-pressed="${f==="flag"}">Flagged ${items.filter(x=>x.flag).length}</button></div>
+ ${shown.map(x=>`<details class="rv"><summary><span class="mk ${x.ok?"r":"w"}">${x.ok?"✓":"✗"} ${x.i+1}</span><span class="sum">${esc(x.q.s.replace(/```[\s\S]*?```/g," [code] ").replace(/\s+/g," ").trim().replace(/^.*$/,t=>t.length>200?"…"+t.slice(-200).replace(/^\S*\s/,""):t))}</span><span class="tag">${DN[x.q.d]}${x.flag?" · flagged":""}</span></summary><div class="body"><div class="stem">${rich(x.q.s)}</div><ul class="opts">${x.q.o.map((o,oi)=>`<li><div class="opt ${x.q.a.length>1?"multi":""} ${x.q.a.includes(oi)?"right":x.sel.includes(oi)?"wrong":""}" aria-checked="${x.sel.includes(oi)}">${inline(o)}${x.sel.includes(oi)?'<span class="k">your pick</span>':""}</div></li>`).join("")}</ul>${x.sel.length?"":'<p class="small" style="color:var(--red)">Left blank.</p>'}<details class="ex"><summary>Explanation</summary><div class="expl">${rich(x.q.x,true)}</div></details></div></details>`).join("")||'<p class="muted">Nothing in this filter.</p>'}</section>`;
+ $("app").innerHTML=h;
+}
+/* ---------- events ---------- */
+let QD="";
+$("app").addEventListener("click",e=>{
+ const t=e.target.closest("button,[data-go]");if(!t)return;const id=t.id;
+ if(VIEW==="lobby"){
+  if(id==="mock")ask("Start a 65-question mock?","The 130-minute clock starts now. You can flag questions, move freely and pause if you must (the real exam has no pause).",[{t:"Not now"},{t:"Start the clock",pri:1,f:()=>newSession("mock")}]);
+  else if(id==="missed")newSession("missed");
+  else if(id==="quick")newSession("quick",{d:QD});
+  else if(id==="resume"){A=loadA();VIEW="run";qStart=Date.now();render()}
+  else if(id==="abandon")ask("Discard this session?","Answers in it won't be scored. Questions already checked in practice stay recorded.",[{t:"Keep it"},{t:"Discard",pri:1,f:()=>{A=null;saveA();render()}}]);
+  else if(t.dataset.d!==undefined){QD=t.dataset.d;document.querySelectorAll("#qd .chip").forEach(c=>c.setAttribute("aria-pressed",c===t))}
+  else if(t.dataset.review){const a=ST.attempts[t.dataset.review];if(a){RES={att:a,timeUp:false};VIEW="result";render();window.scrollTo(0,0)}}
+  return;
+ }
+ if(VIEW==="result"){
+  if(id==="toLobby"){VIEW="lobby";render()}else if(id==="missed2")newSession("missed");
+  else if(t.dataset.f){RES.filter=t.dataset.f;renderResult()}
+  return;
+ }
+ if(t.dataset.oi!==undefined){choose(+t.dataset.oi);return}
+ if(t.dataset.go!==undefined){go(+t.dataset.go);return}
+ if(id==="prev")go(A.i-1);
+ else if(id==="nextq"){if(A.i+1<A.qs.length)go(A.i+1);else $("finish").click()}
+ else if(id==="flag"){A.qs[A.i].flag=!A.qs[A.i].flag;saveA();renderRun()}
+ else if(id==="check")check();
+ else if(id==="toFlag"){const n=A.qs.length;for(let k=1;k<=n;k++){const j=(A.i+k)%n;if(A.qs[j].flag){go(j);break}}}
+ else if(id==="toBlank"){const n=A.qs.length;for(let k=1;k<=n;k++){const j=(A.i+k)%n;if(!A.qs[j].sel.length){go(j);break}}}
+ else if(id==="pause"){if(A.paused){A.endsAt=Date.now()+A.paused;A.paused=0;qStart=Date.now()}else{bankTime();A.paused=Math.max(0,A.endsAt-Date.now())}saveA();renderRun()}
+ else if(id==="finish"){
+  if(A.mode==="mock"){const blank=A.qs.filter(x=>!x.sel.length).length,fl=A.qs.filter(x=>x.flag).length;
+   ask("Submit the exam?",(blank?blank+" question"+(blank===1?" is":"s are")+" blank (scored wrong). ":"All questions answered. ")+(fl?fl+" still flagged.":""),[{t:"Keep working"},{t:"Submit",pri:1,f:()=>finish(false)}])}
+  else{const n=A.qs.filter(x=>x.done).length;bankTime();A=null;saveA();VIEW="lobby";render()}
+ }
+});
+document.addEventListener("keydown",e=>{
+ if(!$("dlg").hidden){if(e.key==="Escape")$("dlg").hidden=true;return}
+ if(VIEW!=="run"||!A||e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input,textarea"))return;
+ const cur=A.qs[A.i];
+ if(/^[1-7]$/.test(e.key)&&+e.key<=cur.ord.length){choose(cur.ord[+e.key-1]);e.preventDefault()}
+ else if(e.key==="ArrowRight"){if(A.i+1<A.qs.length)go(A.i+1)}
+ else if(e.key==="ArrowLeft"){if(A.i)go(A.i-1)}
+ else if((e.key==="f"||e.key==="F")&&A.mode==="mock"){cur.flag=!cur.flag;saveA();renderRun()}
+ else if(e.key==="Enter"&&A.mode!=="mock"&&!e.target.matches("button")){if(!cur.done)check();else if(A.i+1<A.qs.length)go(A.i+1)}
+});
+document.addEventListener("visibilitychange",()=>{if(VIEW==="run"&&A){if(document.visibilityState==="hidden")bankTime();else{qStart=Date.now();if(A.mode==="mock"&&!A.paused&&remaining()<=0)finish(true)}}});
+window.addEventListener("saa-sync",()=>{ST=load();if(Q.length&&VIEW==="lobby")render()});
+/* ---------- load questions ---------- */
+async function loadQ(){
+ try{
+  const r=await fetch("questions.json");if(r.status===404){$("app").innerHTML='<div class="loading">The practice-question bank isn\'t part of this public site, because the questions come from paid practice tests. To use exam mode, put your own <code>questions.json</code> next to this page (the format is described in the README). The palaces, the 80/20 guide and the decks all work here.</div>';return}if(!r.ok)throw new Error(r.status);
+  let data;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),chunks=[];let got=0;const total=+r.headers.get("content-length")||1500000;
+   for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;const lb=$("lbar");if(lb)lb.style.width=Math.min(100,100*got/total)+"%"}
+   const all=new Uint8Array(got);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}data=JSON.parse(new TextDecoder().decode(all))}
+  else data=await r.json();
+  Q=data;QI=Object.fromEntries(Q.map(q=>[q.id,q]));
+  const act=loadA();
+  if(act&&act.qs.every(x=>QI[x.id])){A=act;if(A.mode==="mock"&&!A.paused&&remaining()<=0){finish(true);return}VIEW=location.hash==="#run"?"run":"lobby";A=VIEW==="run"?A:null}
+  else if(act){localStorage.removeItem(AKEY)}
+  const hs=location.hash;
+  if(VIEW==="lobby"&&!loadA()&&hs==="#missed"&&openMissed().length){history.replaceState(null,"",location.pathname+location.search);newSession("missed");return}
+  if(VIEW==="lobby"&&!loadA()&&/^#d-(SEC|RES|HP|COST)$/.test(hs)){QD=hs.slice(3);history.replaceState(null,"",location.pathname+location.search);newSession("quick",{d:QD});return}
+  render();
+ }catch(err){console.error(err);$("app").innerHTML='<div class="loading">Couldn\'t load the questions. Check your connection and reload the page.</div>'}
+}
+loadQ();
+});</script>
+</body>
+</html>

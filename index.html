@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAA-C03 study hub</title>
+<meta name="claude:search" content="A study hub for the AWS Solutions Architect Associate (SAA-C03) exam that ties together a 580-card memory palace, an 80/20 elimination guide, a quick mapping sheet and two focus decks. Shows the day streak, a daily goal ring, an activity calendar, what was practised today, cards due and mastery per deck. Styled like revision paper with an indigo band, red pen and highlighter.">
+<meta name="saa-page" content="home" data-keys="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="site.js"></script>
+<style>
+/* VOICE: a calm coach at the study desk; numbers first, no fuss.
+   IDEA: the cover sheet of a revision binder: streak, today's tally, a wall calendar of filled-in days.
+   PICTURE: the streak flame and the daily-goal ring side by side, with the activity calendar beneath.
+   COLOUR and TYPE: white paper, ink #0d0f1a, indigo #3a1fd1, highlighter #ffe14d, red pen for misses; Space Grotesk + Inter.
+   LAYOUT: band; three-card hero (streak, goal, today's plan); calendar; today's practice + decks; library; stacks under 860px. */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#10121c);--ink:light-dark(#0d0f1a,#e9eaf2);--muted:light-dark(#5a5e72,#a3a7bb);--line:light-dark(#e1e2ea,#2b2e3e);--soft:light-dark(#f5f5fa,#171a27);--indigo:#3a1fd1;--indigo-ink:light-dark(#3a1fd1,#b3a8ff);--indigo-bg:light-dark(#ebe7ff,#251d5c);--hl:#ffe14d;--red:light-dark(#e0261b,#ff6e64);--ok:light-dark(#11743a,#5cd18a);
+--h0:light-dark(#eceef3,#1d2030);--h1:light-dark(#d9d3ff,#2e2670);--h2:light-dark(#a99bff,#4a3bb5);--h3:light-dark(#6a52f0,#7a66ff);--h4:light-dark(#3a1fd1,#b3a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--indigo-ink);outline-offset:2px}
+.band{background:var(--indigo);color:#fff;padding:24px max(4vw,16px) 22px}
+.band h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05}
+.band p{margin:6px 0 0;opacity:.92;max-width:72ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:22px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:18px;background:var(--paper)}
+.card h2{font-size:17px;margin-bottom:8px}
+.streak{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center}
+.flame{width:92px;height:92px}
+.flame.off{filter:grayscale(1);opacity:.45}
+.big{font-size:56px;line-height:1;font-weight:700}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.msg.done{background:color-mix(in srgb,var(--hl) 40%,transparent)}
+.goal{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.ring{width:110px;height:110px}
+.ring .bg{stroke:var(--soft)}.ring .fg{stroke:var(--indigo-ink);transition:stroke-dashoffset .6s ease}
+.ring text{fill:var(--ink);font:700 24px "Space Grotesk",sans-serif}.ring .s{font:400 12px Inter,sans-serif;fill:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:40px;min-width:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.plan .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.plan .row b{font-variant-numeric:tabular-nums}
+.plan .acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.plan .acts .btn{justify-content:center}
+section{padding-top:28px}
+section>h2{font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+section>h2 small{font:400 14px Inter,sans-serif;color:var(--muted)}
+.calwrap{overflow-x:auto;padding-bottom:4px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:18px repeat(7,18px);gap:4px;width:max-content}
+.cal .m{font-size:11px;color:var(--muted);white-space:nowrap}
+.cal .d{width:18px;height:18px;border-radius:4px;background:var(--h0);border:0;padding:0;cursor:pointer;display:block}
+.cal .d:disabled{cursor:default}
+.cal .d.l1{background:var(--h1)}.cal .d.l2{background:var(--h2)}.cal .d.l3{background:var(--h3)}.cal .d.l4{background:var(--h4)}
+.cal .d.t{outline:2px solid var(--hl);outline-offset:1px}
+.cal .d.f{background:transparent}
+.calkey{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.calkey span.sw{display:inline-flex;gap:3px;align-items:center}.calkey i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.stat b{display:block;font:700 24px "Space Grotesk",sans-serif}.stat span{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+.today li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.today ul{list-style:none;margin:0;padding:0}
+.today .none{color:var(--muted);font-size:15px}
+.today b{font-variant-numeric:tabular-nums}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.deck a{font-weight:600;color:var(--ink)}
+.deck .meta{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.bar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--h0);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}.bar .bm{background:var(--indigo-ink)}.bar .bl{background:var(--hl)}
+.ready{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px;align-items:start}
+.rscore{border:2px solid var(--ink);border-radius:16px;padding:18px}
+.rscore .big{font:700 56px/1 "Space Grotesk",sans-serif}.rscore .big small{font-size:22px;color:var(--muted)}
+.gate{display:flex;gap:8px;margin:12px 0}.gate span{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:13px;color:var(--muted);text-align:center}.gate span b{display:block;font:700 20px "Space Grotesk",sans-serif;color:var(--ink)}
+.gate span.ok{border-color:var(--ok,#0a7a3d)}.gate span.no{border-color:var(--red,#d61f1f)}
+.dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.dm .meta{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.dm .bar{position:relative}.dm .bar .ba{background:var(--indigo-ink)}.dm .bar .ba.lo{background:var(--red,#d61f1f)}.dm .bar .tg{position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+@media(max-width:860px){.ready{grid-template-columns:1fr}}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.lib a{display:block;border:1.5px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink);background:var(--paper)}
+.lib a:hover{border-color:var(--indigo-ink)}
+.lib h3{font-size:18px;margin-bottom:4px}
+.lib p{margin:0;font-size:14px;color:var(--muted)}
+.lib .when{margin-top:10px;font-size:12px;color:var(--indigo-ink);font-weight:600}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:18px max(4vw,16px) 34px;font-size:13px;color:var(--muted)}
+footer p{max-width:1240px;margin:4px auto}
+footer .io{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){.ring .fg{transition:none}}
+@media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero .plan{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:46px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap" style="padding:0">
+<h1>Your SAA-C03 study hub</h1>
+<p id="dateLine">Everything you practise here is remembered: the streak, each day's work and every card's next review.</p>
+</div></header>
+<main class="wrap">
+<div class="hero">
+ <div class="card">
+  <h2>Day streak</h2>
+  <div class="streak">
+   <svg class="flame" id="flame" viewBox="0 0 92 92" aria-hidden="true"><ellipse cx="46" cy="84" rx="26" ry="5" fill="currentColor" opacity=".08"/><path d="M46 6c4 16 22 24 22 46a22 22 0 0 1-44 0c0-9 4-16 9-20 0 9 4 13 8 13 0-14-4-25 5-39z" fill="#ff8a1f"/><path d="M46 40c5 7 10 11 10 18a10 10 0 0 1-20 0c0-6 4-11 10-18z" fill="#ffe14d"/></svg>
+   <div><div class="big" id="sNow">0</div><p class="sub" id="sBest">Best: 0 days</p></div>
+  </div>
+  <div class="msg" id="sMsg">Answer one card or one drill question today to start a streak.</div>
+ </div>
+ <div class="card">
+  <h2>Today's goal</h2>
+  <div class="goal">
+   <svg class="ring" viewBox="0 0 110 110" role="img" aria-labelledby="ringT"><title id="ringT">Today's goal progress</title><circle class="bg" cx="55" cy="55" r="46" fill="none" stroke-width="10"/><circle class="fg" id="ringFg" cx="55" cy="55" r="46" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="289" stroke-dashoffset="289"/><text x="55" y="58" text-anchor="middle" id="ringN">0</text><text x="55" y="76" text-anchor="middle" class="s" id="ringG">of 20</text></svg>
+   <div><p class="sub" style="margin:0" id="goalTxt">Cards and drill questions answered today.</p>
+    <div class="chips" id="goalChips" role="group" aria-label="Daily goal"></div></div>
+  </div>
+ </div>
+ <div class="card plan">
+  <h2>Today's plan</h2>
+  <div class="row"><span>Palace cards due</span><b id="pDue">0</b></div>
+  <div class="row"><span>New palace cards waiting</span><b id="pNew">580</b></div>
+  <div class="row"><span>Focus-deck cards due</span><b id="fDue">0</b></div>
+  <div class="row"><span><a href="exam.html#missed" style="color:inherit">Mistake deck to clear</a></span><b id="mOpen">0</b></div>
+  <div class="acts"><a class="btn pri" href="palace.html" id="goPalace">Start a palace session</a><a class="btn" href="guide.html#drill">Do the strike-out drill</a></div>
+ </div>
+</div>
+
+<section>
+ <h2>Activity <small id="actSub">last 26 weeks</small></h2>
+ <div class="stats">
+  <div class="stat"><b id="stTotal">0</b><span>answers, all time</span></div>
+  <div class="stat"><b id="stDays">0</b><span>days practised</span></div>
+  <div class="stat"><b id="stWeek">0</b><span>answers in the last 7 days</span></div>
+  <div class="stat"><b id="stMast">0</b><span>cards mastered</span></div>
+ </div>
+ <div class="calwrap"><div class="cal" id="cal" role="img" aria-label="Activity calendar"></div></div>
+ <div class="calkey"><span class="sw">Less <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> More</span><span>Yellow outline = today. Hover or tap a day for its count.</span></div>
+ <p class="sub" id="calPick" aria-live="polite"></p>
+</section>
+
+<section class="two">
+ <div class="today">
+  <h2 style="font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:8px">What you practised today</h2>
+  <ul id="todayList"></ul>
+  <p class="sub" id="opened"></p>
+ </div>
+ <div>
+  <h2 style="font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:4px">Decks</h2>
+  <div id="decks"></div>
+  <p class="sub">Indigo = mastered (box 4–5), yellow = learning. Mastered cards still come back on their schedule.</p>
+ </div>
+</section>
+
+<section>
+ <h2>Exam readiness <small>weighted by the SAA-C03 domains</small></h2>
+ <div class="ready">
+  <div class="rscore">
+   <div class="big" id="rScore">–</div>
+   <p class="sub" id="rNote" style="margin:6px 0 0">Answer at least 10 practice questions in every domain to get a readiness score.</p>
+   <div class="gate" id="rGate"></div>
+   <p class="sub" id="rGateTxt" style="margin:0 0 12px"></p>
+   <div class="acts"><a class="btn pri" href="exam.html" id="goExam">Take a 65-question mock</a><a class="btn" href="exam.html#missed" id="goMissed">Clear the mistake deck</a></div>
+  </div>
+  <div>
+   <div id="rDoms"></div>
+   <p class="sub">Accuracy on the latest answer to each practice question you've seen. The line marks the 80% target; red bars are under 70%.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Library</h2>
+ <div class="lib" id="lib"></div>
+</section>
+</main>
+<footer>
+ <p id="saveNote">Progress is saved in this browser.</p>
+ <p class="io"><button class="chip" id="exportBtn" type="button">Export progress</button> <button class="chip" id="importBtn" type="button">Import progress</button><input type="file" id="importFile" accept="application/json,.json" hidden> <span id="ioMsg" role="status"></span></p>
+ <p>A streak day counts when you answer at least one palace card (any deck), drill question or practice question. Missing a day resets the current streak; your best streak is kept.</p>
+</footer>
+<script>SAA.boot(function(){
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TOTAL={palace:580,resilient:65,hp:88,drill:14,exam:388};
+const NAMES={palace:"Memory palace (complete)",resilient:"Resilient focus deck",hp:"Performance focus deck",drill:"Strike-out drill",exam:"Practice questions"};
+const PAGES=[
+ {id:"exam",href:"exam.html",t:"Exam mode",d:"388 real-style questions: 65-question timed mocks, quick 10s by domain, and the mistake deck."},
+ {id:"palace",href:"palace.html",t:"Memory palace – complete",d:"580 cards in 17 rooms, spaced review, contrast drills and mechanisms. Your main daily practice."},
+ {id:"guide",href:"guide.html",t:"80/20 elimination guide",d:"Four-pass method, kill list, decoys, trigger map, numbers and the strike-out drill."},
+ {id:"mapping",href:"mapping.html",t:"Quick mapping sheet",d:"Filterable stem phrase → pick tables for cost-optimized questions. Fast lookups."},
+ {id:"resilient",href:"resilient.html",t:"Resilient focus deck",d:"65 cards on resilient architectures, with its own schedule."},
+ {id:"hp",href:"high-performing.html",t:"Performance focus deck",d:"88 cards on high-performing architectures, with its own schedule."}
+];
+const GOALS=[10,20,40,60];
+function prefs(){const p=SAA.parse(localStorage.getItem("saa-site-prefs"));return p&&typeof p==="object"?p:{}}
+function goal(){const g=+prefs().goal;return GOALS.includes(g)?g:20}
+function fmt(k,o){const p=k.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,o||{weekday:"short",day:"numeric",month:"short"})}
+function ago(ms){if(!ms)return "Not opened yet";const d=Math.floor((Date.now()-ms)/864e5);return d<=0?"Opened today":d===1?"Opened yesterday":"Opened "+d+" days ago"}
+function render(){
+ const t=SAA.dayKey(),act=SAA.activity(),s=SAA.streaks(act),D=SAA.decks(),lg=SAA.log();
+ $("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Everything you practise here is remembered: the streak, each day's work and every card's next review.";
+ /* streak */
+ $("sNow").textContent=s.current;$("sBest").textContent="Best: "+s.best+" day"+(s.best===1?"":"s");
+ $("flame").classList.toggle("off",!s.doneToday);
+ const m=$("sMsg");m.classList.toggle("done",s.doneToday);
+ m.textContent=s.doneToday?"Today counts. Your streak is safe until midnight tomorrow.":s.current?"Practise today to make it "+(s.current+1)+" days in a row.":"Answer one card or one drill question today to start a streak.";
+ /* goal */
+ const g=goal(),n=s.today,f=Math.min(1,n/g);
+ $("ringN").textContent=n;$("ringG").textContent="of "+g;$("ringFg").setAttribute("stroke-dashoffset",(289*(1-f)).toFixed(1));
+ $("goalTxt").textContent=n>=g?"Goal reached. Anything more is a bonus.":(g-n)+" more answer"+(g-n===1?"":"s")+" to reach today's goal.";
+ $("goalChips").innerHTML=GOALS.map(x=>`<button class="chip" data-g="${x}" aria-pressed="${x===g}">${x} a day</button>`).join("");
+ /* plan */
+ const seenP=D.palace.seen;$("pDue").textContent=D.palace.due;$("pNew").textContent=Math.max(0,TOTAL.palace-seenP);$("fDue").textContent=D.resilient.due+D.hp.due;
+ $("mOpen").textContent=D.exam.open;
+ $("goPalace").textContent=D.palace.due?"Review "+D.palace.due+" due card"+(D.palace.due===1?"":"s"):"Start a palace session";
+ /* calendar: 20 weeks ending this week, Monday first */
+ const W=26,now=new Date(),dow=(now.getDay()+6)%7;let start=SAA.addDays(t,-dow-7*(W-1));
+ const vals=Object.values(act).map(a=>a.total).sort((a,b)=>a-b);const q=p=>vals.length?vals[Math.min(vals.length-1,Math.floor(p*vals.length))]:1;
+ const th=[q(.25),q(.5),q(.75)];
+ const lvl=v=>!v?0:v<=th[0]?1:v<=th[1]?2:v<=th[2]?3:4;
+ let h="",lastM=-1;
+ for(let w=0;w<W;w++){const wk=SAA.addDays(start,7*w);const mo=+wk.split("-")[1];const has1=[0,1,2,3,4,5,6].some(i=>SAA.addDays(wk,i).endsWith("-01"));const lab=has1||(w===0&&+wk.split("-")[2]<=21);h+=`<span class="m">${lab?fmt(has1?SAA.addDays(wk,[0,1,2,3,4,5,6].find(i=>SAA.addDays(wk,i).endsWith("-01"))):wk,{month:"short"}):""}</span>`;lastM=mo;
+  for(let d=0;d<7;d++){const k=SAA.addDays(wk,d);const v=act[k]?act[k].total:0;const fut=k>t;h+=`<button class="d ${fut?"f":"l"+lvl(v)} ${k===t?"t":""}" data-k="${k}" aria-label="${fmt(k)}: ${v} answers" title="${fmt(k)}: ${v} answers" ${fut?"disabled tabindex=-1":""}></button>`}}
+ $("cal").innerHTML=h;
+ const all=Object.values(act);$("stTotal").textContent=all.reduce((a,b)=>a+b.total,0);$("stDays").textContent=all.length;
+ let wk=0;for(let i=0;i<7;i++){const k=SAA.addDays(t,-i);if(act[k])wk+=act[k].total}$("stWeek").textContent=wk;
+ $("stMast").textContent=D.palace.mastered+D.resilient.mastered+D.hp.mastered;
+ /* today */
+ const ta=act[t]||{};const rows=["palace","resilient","hp","drill","exam"].filter(k=>ta[k]);
+ $("todayList").innerHTML=rows.length?rows.map(k=>`<li><span>${esc(NAMES[k])}</span><b>${ta[k]} ${k==="drill"||k==="exam"?"question":"card"}${ta[k]===1?"":"s"}</b></li>`).join(""):`<li class="none">Nothing yet today. A 20-card palace session takes about 10 minutes.</li>`;
+ const op=lg.days[t]||{};const nm={home:"Home",palace:"memory palace",guide:"80/20 guide",mapping:"mapping sheet",resilient:"resilient deck",hp:"performance deck",exam:"exam mode"};
+ const opened=Object.keys(op).filter(k=>k!=="home"&&nm[k]).map(k=>nm[k]);
+ $("opened").textContent=opened.length?"Pages opened today: "+opened.join(", ")+".":"";
+ /* decks */
+ $("decks").innerHTML=[["palace","palace.html"],["resilient","resilient.html"],["hp","high-performing.html"]].map(([k,href])=>{const d=D[k],T=TOTAL[k];const pm=100*d.mastered/T,pl=100*d.learning/T;
+  return `<div class="deck"><a href="${href}">${esc(NAMES[k])}</a><span class="meta">${d.mastered} mastered · ${d.learning} learning · ${Math.max(0,T-d.seen)} new · <b>${d.due} due</b></span><div class="bar" role="img" aria-label="${d.mastered} mastered, ${d.learning} learning of ${T}"><i class="bm" style="width:${pm.toFixed(1)}%"></i><i class="bl" style="width:${pl.toFixed(1)}%"></i></div></div>`}).join("")+
+  `<div class="deck"><a href="guide.html#drill">${esc(NAMES.drill)}</a><span class="meta">${D.drill.ok} clean of ${D.drill.done} checked</span></div>`+
+  `<div class="deck"><a href="exam.html">${esc(NAMES.exam)}</a><span class="meta">${D.exam.seen} of ${TOTAL.exam} seen · ${D.exam.ok} right · <b>${D.exam.open} to clear</b></span><div class="bar" role="img" aria-label="${D.exam.seen} of ${TOTAL.exam} seen"><i class="bm" style="width:${(100*D.exam.ok/TOTAL.exam).toFixed(1)}%"></i><i class="bl" style="width:${(100*(D.exam.seen-D.exam.ok)/TOTAL.exam).toFixed(1)}%"></i></div></div>`;
+ /* readiness */
+ const X=D.exam;
+ $("rScore").innerHTML=X.seen?Math.round(X.score)+"<small>%</small>":"–";
+ $("rNote").textContent=!X.seen?"Answer at least 10 practice questions in every domain to get a readiness score.":X.enough?(X.score>=80?"Weighted accuracy is at the 80% target.":"Weighted accuracy across the four domains. Aim for 80%."):"Provisional: some domains have fewer than 10 answers yet.";
+ const l2=X.mocks.slice(-2);
+ $("rGate").innerHTML=[0,1].map(i=>{const a=l2[l2.length-2+i];return a?`<span class="${a.pct>=80?"ok":"no"}"><b>${+a.pct||0}%</b>${i?"Latest mock":"Previous mock"}</span>`:`<span><b>–</b>${i?"Latest mock":"Previous mock"}</span>`}).join("");
+ $("rGateTxt").textContent=X.gate?"Booking gate passed: two mocks in a row at 80% or more. You're ready to book.":"Booking gate: two mocks in a row at 80% or more.";
+ $("goMissed").textContent=X.open?"Clear "+X.open+" mistake"+(X.open===1?"":"s"):"Mistake deck is clear";
+ $("rDoms").innerHTML=Object.keys(X.by).map(d=>{const b=X.by[d];return `<div class="dm"><a href="exam.html#d-${d}" style="font-weight:600;color:var(--ink)">${esc(b.name)} <small class="sub">· ${b.w}% of exam</small></a><span class="meta">${b.n?Math.round(b.acc)+"%":"–"} · ${b.ok}/${b.n} right · ${b.total-b.n} unseen</span><div class="bar" role="img" aria-label="${esc(b.name)}: ${Math.round(b.acc)}% accuracy"><i class="ba ${b.n&&b.acc<70?"lo":""}" style="width:${b.acc.toFixed(1)}%"></i><b class="tg"></b></div></div>`}).join("");
+ /* library */
+ const last=lg.last||{};
+ $("lib").innerHTML=PAGES.map(p=>`<a href="${p.href}"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="when">${esc(ago(last[p.id]))}</div></a>`).join("");
+ $("saveNote").textContent=SAA.statusText()+". "+(SAA.sync.state==="synced"?"Your streak and progress follow you to any device where you open this site signed in.":SAA.hasAccount()?"Sign in to claude.ai to keep progress across devices.":"Use Export and Import to move it to another device or browser.");
+}
+if(SAA.hasAccount())document.querySelector("footer .io").hidden=true;
+$("exportBtn").addEventListener("click",()=>{const o={app:"saa-c03-study-hub",v:1,at:new Date().toISOString(),data:{}};SAA.KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o.data[k]=v});
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download="saa-progress-"+SAA.dayKey()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$("ioMsg").textContent="Progress exported."});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||o.app!=="saa-c03-study-hub"||typeof o.data!=="object")throw 0;let n=0;
+  SAA.KEYS.forEach(k=>{const v=o.data[k];if(typeof v!=="string"||!SAA.parse(v))return;const cur=localStorage.getItem(k);const m=SAA._merge(k,cur,0,v,0);if(m!=null&&m!==cur){localStorage.setItem(k,m);n++}});
+  $("ioMsg").textContent=n?"Imported and merged with what was here.":"Nothing new in that file.";render()}
+ catch(err){$("ioMsg").textContent="That file isn't a progress export from this site."}});
+$("goalChips").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;const p=prefs();p.goal=+b.dataset.g;localStorage.setItem("saa-site-prefs",JSON.stringify(p));render()});
+$("cal").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const a=SAA.activity()[b.dataset.k];
+ $("calPick").textContent=fmt(b.dataset.k,{weekday:"long",day:"numeric",month:"long"})+": "+(a?["palace","resilient","hp","drill","exam"].filter(k=>a[k]).map(k=>a[k]+" in "+NAMES[k].toLowerCase()).join(", "):"no practice")+"."});
+window.addEventListener("saa-change",render);window.addEventListener("saa-sync",render);
+window.addEventListener("storage",render);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")render()});
+render();
+}
+
+});</script>
+</body>
+</html>
